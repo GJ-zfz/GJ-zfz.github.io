@@ -30,14 +30,14 @@
   --r-sm:12px;
   --maxw:1180px;
 
-  /* 米奇手套光标：指尖 / 掌心 为热点坐标 */
-  --cur-arrow:url("../cursors/glove-point-32.png") 3 1;
-  --cur-hand:url("../cursors/glove-open-32.png") 14 17;
+  /* 自定义光标：CSS 静态兜底（cursor.js 动画层生效时会隐藏系统光标） */
+  --cur-arrow:url("../cursors/aqua-arrow-32.png") 2 3;
+  --cur-hand:url("../cursors/aqua-hand-32.png") 6 1;
 }
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-/* 全站自定义光标：默认指尖手套，悬停可点元素换张开手套，按下回到指尖 */
+/* 全站自定义光标：默认水玻璃箭头，悬停可点元素换机器手指针 */
 html{cursor:var(--cur-arrow),auto}
 a,button,summary,[role="button"],.m-hero,.m-hero img,.to-top{cursor:var(--cur-hand),pointer}
 body{
@@ -861,5 +861,18 @@ body.no-scroll{overflow:hidden}
   .floatcard{translate:none}
 }
 
-/* 按下瞬间全站回到指尖手套（由 main.js 给 <html> 加 .is-pressing） */
-html.is-pressing,html.is-pressing *{cursor:var(--cur-arrow),auto!important}
+/* 动画光标层（cursor.js 注入）：12 帧精灵图，1.2s 一轮 */
+.cursor{position:fixed;left:0;top:0;width:36px;height:36px;pointer-events:none;
+  z-index:9999;opacity:0;visibility:hidden;will-change:transform;
+  --x:0px;--y:0px;--hx:2px;--hy:4px;
+  transform:translate3d(calc(var(--x) - var(--hx)),calc(var(--y) - var(--hy)),0)}
+.cursor.is-on{opacity:1;visibility:visible}
+.cursor.is-hand{--hx:7px;--hy:2px}
+.cursor__sprite{display:block;width:100%;height:100%;
+  background:url("../cursors/aqua-arrow-strip.png") 0 0/432px 36px no-repeat;
+  animation:curFrames 1.2s steps(12) infinite}
+.cursor.is-hand .cursor__sprite{background-image:url("../cursors/aqua-hand.png");
+  background-position:0 0;background-size:36px 36px;animation:none}
+@keyframes curFrames{from{background-position:0 0}to{background-position:-432px 0}}
+/* 动画层就绪后隐藏系统光标 */
+html.cursor-custom,html.cursor-custom *{cursor:none!important}
