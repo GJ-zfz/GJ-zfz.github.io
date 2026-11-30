@@ -132,10 +132,6 @@ p{margin:0}
 .pulse{width:6px;height:6px;border-radius:50%;background:var(--v);animation:pulse 1.8s infinite}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
 
-/* 全站光标彩色水溅层（splash-cursor.js 注入的 canvas） */
-.splash-cursor{position:fixed;inset:0;pointer-events:none;z-index:50}
-.splash-cursor__canvas{display:block;width:100%;height:100%}
-
 .hero__title{
   font-size:clamp(42px,5.6vw,72px);
   font-weight:800;letter-spacing:-.03em;line-height:1.08;
