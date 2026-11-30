@@ -862,17 +862,18 @@ body.no-scroll{overflow:hidden}
 }
 
 /* 动画光标层（cursor.js 注入）：12 帧精灵图，1.2s 一轮 */
-.cursor{position:fixed;left:0;top:0;width:36px;height:36px;pointer-events:none;
+.cursor{position:fixed;left:0;top:0;width:41px;height:41px;pointer-events:none;
   z-index:9999;opacity:0;visibility:hidden;will-change:transform;
-  --x:0px;--y:0px;--hx:2px;--hy:4px;
+  --x:0px;--y:0px;--hx:3px;--hy:5px;
   transform:translate3d(calc(var(--x) - var(--hx)),calc(var(--y) - var(--hy)),0)}
 .cursor.is-on{opacity:1;visibility:visible}
-.cursor.is-hand{--hx:7px;--hy:2px}
+/* 箭头的视觉体量比机器手小，单独放大到 41px 与手一致；手保持 36px */
+.cursor.is-hand{width:36px;height:36px;--hx:7px;--hy:2px}
 .cursor__sprite{display:block;width:100%;height:100%;
-  background:url("../cursors/aqua-arrow-strip.png") 0 0/432px 36px no-repeat;
+  background:url("../cursors/aqua-arrow-strip.png") 0 0/492px 41px no-repeat;
   animation:curFrames 1.2s steps(12) infinite}
 .cursor.is-hand .cursor__sprite{background-image:url("../cursors/aqua-hand.png");
   background-position:0 0;background-size:36px 36px;animation:none}
-@keyframes curFrames{from{background-position:0 0}to{background-position:-432px 0}}
+@keyframes curFrames{from{background-position:0 0}to{background-position:-492px 0}}
 /* 动画层就绪后隐藏系统光标 */
 html.cursor-custom,html.cursor-custom *{cursor:none!important}
