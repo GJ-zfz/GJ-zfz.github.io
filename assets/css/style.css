@@ -3,6 +3,13 @@
    现代彩色 / 浅色底 / 单页 + 作品弹窗
    ============================================================ */
 
+/* 首屏标题书法字体（子集化，仅含标题用字） */
+@font-face{
+  font-family:'BrushTitle';
+  src:url('../fonts/brush-title.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+
 :root{
   --ink:#141026;
   --ink2:#403A5C;
@@ -133,8 +140,9 @@ p{margin:0}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
 
 .hero__title{
-  font-size:clamp(42px,5.6vw,72px);
-  font-weight:800;letter-spacing:-.03em;line-height:1.08;
+  font-family:'BrushTitle','STXingkai','KaiTi',serif;
+  font-size:clamp(54px,7vw,96px);
+  font-weight:400;letter-spacing:.01em;line-height:1.14;
 }
 .hero__name{
   margin-top:18px;font-size:clamp(15px,1.5vw,18px);font-weight:700;color:var(--ink2);
@@ -796,7 +804,7 @@ body.no-scroll{overflow:hidden}
   }
   .nav.is-open .nav__links a{padding:12px 14px}
   .hero{padding:112px 18px 0}
-  .hero__title{font-size:clamp(34px,9vw,46px)}
+  .hero__title{font-size:clamp(48px,14vw,68px)}
   .hero__visual{min-height:340px}
   .hero__portrait{width:min(300px,80%);padding:7px;border-radius:22px}
   .pp__tile{border-radius:16px}
