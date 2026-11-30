@@ -861,6 +861,10 @@ body.no-scroll{overflow:hidden}
   .floatcard{translate:none}
 }
 
+/* 跟随光标的锁定框（crosshair.js 注入）：四角括号，压在光标之下 */
+.crosshair{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;
+  z-index:9998;opacity:1}
+
 /* 动画光标层（cursor.js 注入）：12 帧精灵图，1.2s 一轮 */
 .cursor{position:fixed;left:0;top:0;width:36px;height:36px;pointer-events:none;
   z-index:9999;opacity:0;visibility:hidden;will-change:transform;
