@@ -674,3 +674,370 @@ modalContent.addEventListener("click", (e) => {
   write();
   wake();
 })();
+
+/* ============================================================
+   首屏大标题：粒子文本
+   （React Bits <ParticleText /> 的原生 JS 移植：
+     按字形采样生成粒子、汇聚入场、指针推开、点击爆散、
+     推开越远的粒子越白 —— 颜色取自原 DOM 的实际渲染色）
+   ============================================================ */
+(function initParticleTitle() {
+  const wrap = document.querySelector(".hero__title-wrap");
+  const title = document.getElementById("heroTitle");
+  const canvas = document.getElementById("heroTitleCanvas");
+  const hero = document.querySelector(".hero");
+  if (!wrap || !title || !canvas || !hero) return;
+
+  const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (reduceQuery.matches) return;
+
+  const c2d = canvas.getContext("2d");
+  if (!c2d) return;
+
+  const STEP = 2;            // 采样步长（px），越小粒子越密
+  const SIZE = 2.5;          // 粒子直径
+  const SCATTER = 190;       // 入场散开距离
+  const DURATION = 1500;     // 汇聚时长
+  const STAGGER = 420;       // 单个粒子最大延迟
+  const REPEL = 26;          // 指针推开力度
+  const RADIUS = 92;         // 指针影响半径
+  const DRIFT = 0.55;        // 静置微动
+  const HEAT_RANGE = 20;     // 偏离多远完全变白
+  const DEADZONE = 3;
+  const TONES = 14;
+  const MAX_PARTS = 12000;
+  const TAU = Math.PI * 2;
+
+  let parts = [];
+  let W = 0, H = 0, PAD = 0, dpr = 1;
+  let raf = 0, lastT = 0, startAt = 0;
+  let gathering = false, bursting = false, visible = true, alive = true;
+  let built = false, rebuildTimer = 0;
+  const ptr = { active: false, x: 0, y: 0, sx: 0, sy: 0, primed: false };
+
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  const readGradient = (el) => {
+    let bg = "";
+    try { bg = window.getComputedStyle(el).backgroundImage || ""; } catch (e) { return null; }
+    if (!bg || bg === "none") return null;
+    const out = [];
+    const re = /rgba?\(([^)]+)\)\s*([\d.]+%)?/g;
+    let m;
+    while ((m = re.exec(bg))) {
+      const n = m[1].split(",").map(Number);
+      if (n.length < 3) continue;
+      out.push({ c: [n[0], n[1], n[2]], p: m[2] ? parseFloat(m[2]) / 100 : null });
+    }
+    return out.length ? out : null;
+  };
+
+  const wake = () => {
+    if (raf || !visible || !alive) return;
+    lastT = 0;
+    raf = requestAnimationFrame(frame);
+  };
+
+  function build(animate) {
+    const rect = title.getBoundingClientRect();
+    if (rect.width < 20 || rect.height < 12) return;
+
+    const cs = window.getComputedStyle(title);
+    let fs = parseFloat(cs.fontSize) || 48;
+    let lh = parseFloat(cs.lineHeight) || fs * 1.2;
+    const lsRaw = cs.letterSpacing;
+    const ls = !lsRaw || lsRaw === "normal" ? "0px" : lsRaw;
+
+    PAD = Math.max(6, Math.round(fs * 0.2));
+    W = Math.max(1, Math.round(rect.width));
+    H = Math.max(1, Math.round(rect.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.style.top = -PAD + "px";
+    canvas.style.height = H + PAD * 2 + "px";
+    canvas.width = Math.max(1, Math.round(W * dpr));
+    canvas.height = Math.max(1, Math.round((H + PAD * 2) * dpr));
+
+    const off = document.createElement("canvas");
+    off.width = W;
+    off.height = H + PAD * 2;
+    const oc = off.getContext("2d", { willReadFrequently: true });
+    if (!oc) return;
+
+    let font = cs.fontWeight + " " + fs + "px " + cs.fontFamily;
+    oc.font = font;
+    if ("letterSpacing" in oc) oc.letterSpacing = ls;
+    oc.textAlign = "left";
+    oc.textBaseline = "alphabetic";
+
+    const gradEl = title.querySelector(".grad");
+    const gradText = gradEl ? gradEl.textContent.trim() : "";
+    const gradStops = gradEl ? readGradient(gradEl) : null;
+    const baseColor = cs.color;
+    const lines = title.innerText.split("\n").map((s) => s.trim()).filter(Boolean);
+
+    /* 极窄屏下若单行宽度超出容器，等比缩小字号避免被裁切 */
+    let widest = 0;
+    for (let i = 0; i < lines.length; i++) widest = Math.max(widest, oc.measureText(lines[i]).width);
+    if (widest > W) {
+      const k = (W / widest) * 0.98;
+      fs = fs * k;
+      lh = lh * k;
+      PAD = Math.max(6, Math.round(fs * 0.2));
+      font = cs.fontWeight + " " + fs + "px " + cs.fontFamily;
+      oc.font = font;
+      if ("letterSpacing" in oc) oc.letterSpacing = ls;
+      oc.clearRect(0, 0, off.width, off.height);
+    }
+
+    for (let i = 0; i < lines.length; i++) {
+      const text = lines[i];
+      const m = oc.measureText(text);
+      const asc = m.fontBoundingBoxAscent || fs * 0.86;
+      const desc = m.fontBoundingBoxDescent || fs * 0.22;
+      const baseline = PAD + i * lh + (lh - (asc + desc)) / 2 + asc;
+      const w = Math.max(1, m.width);
+
+      if (gradStops && text === gradText) {
+        const g = oc.createLinearGradient(0, 0, w, 0);
+        const n = gradStops.length;
+        for (let k = 0; k < n; k++) {
+          const p = gradStops[k].p == null ? k / Math.max(1, n - 1) : gradStops[k].p;
+          const c = gradStops[k].c;
+          g.addColorStop(Math.min(1, Math.max(0, p)), "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")");
+        }
+        oc.fillStyle = g;
+      } else {
+        oc.fillStyle = baseColor;
+      }
+      oc.fillText(text, 0, baseline);
+    }
+
+    const data = oc.getImageData(0, 0, off.width, off.height).data;
+    const samples = [];
+    for (let y = 0; y < off.height; y += STEP) {
+      for (let x = 0; x < W; x += STEP) {
+        const idx = (y * off.width + x) * 4;
+        if (data[idx + 3] <= 40) continue;
+        samples.push(x, y, data[idx], data[idx + 1], data[idx + 2]);
+      }
+    }
+
+    const total = samples.length / 5;
+    if (!total) return;
+    const stride = Math.max(1, Math.ceil(total / MAX_PARTS));
+
+    const next = [];
+    for (let i = 0; i < total; i += stride) {
+      const o = i * 5;
+      const tx = samples[o] + 0.5;
+      const ty = samples[o + 1] + 0.5;
+      const seed = ((i * 9301 + 49297) % 233280) / 233280;
+      const depth = 0.45 + (((i * 233 + 97) % 1000) / 1000) * 0.9;
+      const ang = seed * TAU;
+      const dist = SCATTER * (0.35 + depth * 0.75);
+      next.push({
+        tx: tx, ty: ty,
+        sx: animate ? tx + Math.cos(ang) * dist + (seed - 0.5) * SCATTER * 0.45 : tx,
+        sy: animate ? ty + Math.sin(ang) * dist + (depth - 0.9) * SCATTER * 0.45 : ty,
+        r: samples[o + 2], g: samples[o + 3], b: samples[o + 4],
+        seed: seed, depth: depth,
+        delay: animate ? seed * STAGGER : 0,
+        ox: 0, oy: 0, vx: 0, vy: 0
+      });
+    }
+
+    parts = next;
+    bursting = false;
+    built = true;
+    wrap.classList.add("is-particle");
+
+    if (animate) {
+      gathering = true;
+      startAt = performance.now();
+      lastT = 0;
+    } else {
+      gathering = false;
+    }
+    wake();
+  }
+
+  function burstAt(x, y) {
+    if (!parts.length) return;
+    const reach = 90 + 70 + RADIUS * 0.25;
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      const dx = p.tx + p.ox - x;
+      const dy = p.ty + p.oy - y;
+      const d = Math.hypot(dx, dy);
+      if (d > reach) continue;
+      const falloff = 1 - d / reach;
+      const power = 950 * (0.2 + 0.8 * falloff * falloff) * (0.65 + p.depth * 0.45);
+      const ang = Math.atan2(dy, dx) + (p.seed - 0.5) * 0.9;
+      p.vx += Math.cos(ang) * power;
+      p.vy += Math.sin(ang) * power;
+    }
+    bursting = true;
+    wake();
+  }
+
+  function frame(now) {
+    raf = 0;
+    if (!alive || !visible || !parts.length) return;
+
+    const dt = lastT ? Math.min(0.05, Math.max(0, (now - lastT) / 1000)) : 1 / 60;
+    lastT = now;
+    const frames = Math.max(dt * 60, 0.001);
+    const chase = 1 - Math.pow(0.8, frames);
+    const tSec = now * 0.001;
+
+    if (ptr.active) {
+      if (!ptr.primed) { ptr.sx = ptr.x; ptr.sy = ptr.y; ptr.primed = true; }
+      ptr.sx += (ptr.x - ptr.sx) * chase;
+      ptr.sy += (ptr.y - ptr.sy) * chase;
+    }
+
+    const buckets = new Map();
+    let settle = true;
+
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      let bx, by;
+
+      if (gathering) {
+        const local = (now - startAt - p.delay) / DURATION;
+        if (local < 0) {
+          bx = p.sx; by = p.sy;
+        } else if (local >= 1) {
+          bx = p.tx; by = p.ty;
+        } else {
+          const t = easeOutCubic(local);
+          bx = p.sx + (p.tx - p.sx) * t;
+          by = p.sy + (p.ty - p.sy) * t;
+        }
+      } else {
+        bx = p.tx + Math.sin(tSec * 0.9 + p.seed * 10) * DRIFT * p.depth;
+        by = p.ty + Math.cos(tSec * 0.75 + p.depth * 10) * DRIFT * p.depth;
+      }
+
+      if (bursting) {
+        p.vx += (-18 * p.ox - 7.5 * p.vx) * dt;
+        p.vy += (-18 * p.oy - 7.5 * p.vy) * dt;
+        p.ox += p.vx * dt;
+        p.oy += p.vy * dt;
+        if (Math.abs(p.ox) + Math.abs(p.oy) > 0.05 || Math.abs(p.vx) + Math.abs(p.vy) > 1) {
+          settle = false;
+        } else {
+          p.ox = 0; p.oy = 0; p.vx = 0; p.vy = 0;
+        }
+        bx += p.ox;
+        by += p.oy;
+      }
+
+      if (ptr.active) {
+        const dx = bx - ptr.sx;
+        const dy = by - ptr.sy;
+        const d = Math.hypot(dx, dy);
+        if (d > 0 && d < RADIUS) {
+          const f = Math.pow(1 - d / RADIUS, 2) * REPEL;
+          bx += (dx / d) * f;
+          by += (dy / d) * f;
+        }
+      }
+
+      const off2 = Math.hypot(bx - p.tx, by - p.ty);
+      let tone = 0;
+      if (off2 > DEADZONE) tone = Math.min(TONES - 1, Math.round(((off2 - DEADZONE) / HEAT_RANGE) * (TONES - 1)));
+
+      const key = (tone << 18) | ((p.r >> 2) << 12) | ((p.g >> 2) << 6) | (p.b >> 2);
+      let arr = buckets.get(key);
+      if (!arr) { arr = []; buckets.set(key, arr); }
+      arr.push(bx, by);
+    }
+
+    if (gathering && now - startAt > DURATION + STAGGER + 80) gathering = false;
+    if (bursting && settle) bursting = false;
+
+    c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c2d.clearRect(0, 0, W, H + PAD * 2);
+    const rad = SIZE / 2;
+
+    buckets.forEach((arr, key) => {
+      const tone = (key >> 18) & 63;
+      const qr = (key >> 12) & 63;
+      const qg = (key >> 6) & 63;
+      const qb = key & 63;
+      const k = tone / (TONES - 1);
+      const r = Math.round((qr << 2) + (255 - (qr << 2)) * k);
+      const g = Math.round((qg << 2) + (255 - (qg << 2)) * k);
+      const b = Math.round((qb << 2) + (255 - (qb << 2)) * k);
+      c2d.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
+      if (tone > TONES * 0.78) {
+        c2d.shadowColor = "rgba(255,255,255,.8)";
+        c2d.shadowBlur = 4;
+      } else {
+        c2d.shadowBlur = 0;
+        c2d.shadowColor = "transparent";
+      }
+      c2d.beginPath();
+      for (let i = 0; i < arr.length; i += 2) {
+        c2d.moveTo(arr[i] + rad, arr[i + 1]);
+        c2d.arc(arr[i], arr[i + 1], rad, 0, TAU);
+      }
+      c2d.fill();
+    });
+    c2d.shadowBlur = 0;
+    c2d.shadowColor = "transparent";
+
+    if (gathering || bursting || ptr.active || DRIFT > 0) raf = requestAnimationFrame(frame);
+  }
+
+  hero.addEventListener("pointermove", (e) => {
+    const r = canvas.getBoundingClientRect();
+    ptr.x = e.clientX - r.left;
+    ptr.y = e.clientY - r.top;
+    if (!ptr.active) { ptr.sx = ptr.x; ptr.sy = ptr.y; ptr.primed = true; }
+    ptr.active = true;
+    wake();
+  }, { passive: true });
+
+  hero.addEventListener("pointerleave", () => {
+    ptr.active = false;
+    ptr.primed = false;
+    wake();
+  });
+
+  wrap.addEventListener("pointerdown", (e) => {
+    const r = canvas.getBoundingClientRect();
+    burstAt(e.clientX - r.left, e.clientY - r.top);
+  });
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      visible = entries[0].isIntersecting;
+      if (visible) wake();
+    }, { threshold: 0 }).observe(wrap);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    visible = !document.hidden;
+    if (visible) wake();
+  });
+
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(() => {
+      if (!built) return;
+      clearTimeout(rebuildTimer);
+      rebuildTimer = setTimeout(() => build(false), 180);
+    }).observe(wrap);
+  }
+
+  const start = () => {
+    requestAnimationFrame(() => build(true));
+  };
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(start).catch(start);
+  } else {
+    start();
+  }
+})();
