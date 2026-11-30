@@ -2,8 +2,7 @@
    跟随光标的「锁定」框（移植 React Bits <Crosshair /> 的 lock 效果）
    原生改写要点：
    - 只保留四角括号，不画十字准线、不显示坐标读数
-   - 未悬停到目标上时，指针处显示一个 20px 的小框
-   - 悬停到图片 / 可点元素上时，小框平滑张开并框住整个元素
+   - 只在悬停到图片 / 可点元素时才显示，从指针处张开框住整个元素
    ============================================================ */
 (function () {
   var coarseOnly = window.matchMedia &&
@@ -33,6 +32,7 @@
   var st = { x: 0, y: 0, tx: 0, ty: 0, inside: false, seen: false, presence: 0 };
   var box = { x: 0, y: 0, w: MINI, h: MINI };
   var targetEl = null;
+  var prevLocked = false;
   var raf = 0, last = 0;
 
   function resize() {
@@ -66,14 +66,13 @@
     ctx.clearRect(0, 0, W, H);
     if (st.presence <= 0.004) return;
 
-    var locked = !!targetEl;
-    ctx.globalAlpha = st.presence * (locked ? 0.95 : 0.8);
+    ctx.globalAlpha = st.presence * 0.95;
     ctx.strokeStyle = "rgb(" + COLOR + ")";
     ctx.lineWidth = THICK;
     ctx.lineCap = "square";
     ctx.lineJoin = "miter";
     ctx.shadowColor = "rgba(" + COLOR + ", .55)";
-    ctx.shadowBlur = locked ? 7 : 5;
+    ctx.shadowBlur = 7;
     corners(box.x, box.y, box.w, box.h);
     ctx.shadowBlur = 0;
     ctx.globalAlpha = 1;
@@ -98,20 +97,29 @@
     st.x += (st.tx - st.x) * follow;
     st.y += (st.ty - st.y) * follow;
 
+    var locked = !!(st.inside && targetEl && targetEl.isConnected);
     var goal;
-    if (targetEl && targetEl.isConnected) {
+    if (locked) {
       var r = targetEl.getBoundingClientRect();
       goal = { x: r.left - PAD, y: r.top - PAD, w: r.width + PAD * 2, h: r.height + PAD * 2 };
+      if (!prevLocked) {
+        /* 从指针处的小框张开，而不是从上一个目标飞过来 */
+        box.x = st.x - MINI / 2;
+        box.y = st.y - MINI / 2;
+        box.w = MINI;
+        box.h = MINI;
+      }
     } else {
       goal = { x: st.x - MINI / 2, y: st.y - MINI / 2, w: MINI, h: MINI };
     }
+    prevLocked = locked;
     var snap = jump ? 1 : 1 - Math.exp(-dt / 0.085);
     box.x += (goal.x - box.x) * snap;
     box.y += (goal.y - box.y) * snap;
     box.w += (goal.w - box.w) * snap;
     box.h += (goal.h - box.h) * snap;
 
-    var want = st.inside ? 1 : 0;
+    var want = locked ? 1 : 0;
     st.presence += (want - st.presence) * (jump ? 1 : 1 - Math.exp(-dt / (want ? 0.12 : 0.22)));
     if (Math.abs(want - st.presence) < 0.003) st.presence = want;
 
