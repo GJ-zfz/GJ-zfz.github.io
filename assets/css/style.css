@@ -29,10 +29,17 @@
   --r-md:18px;
   --r-sm:12px;
   --maxw:1180px;
+
+  /* 米奇手套光标：指尖 / 掌心 为热点坐标 */
+  --cur-arrow:url("../cursors/glove-point-32.png") 3 1;
+  --cur-hand:url("../cursors/glove-open-32.png") 14 17;
 }
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+/* 全站自定义光标：默认指尖手套，悬停可点元素换张开手套，按下回到指尖 */
+html{cursor:var(--cur-arrow),auto}
+a,button,summary,[role="button"],.m-hero,.m-hero img,.to-top{cursor:var(--cur-hand),pointer}
 body{
   margin:0;
   background:var(--bg);
@@ -358,7 +365,7 @@ p{margin:0}
   transition:transform .32s cubic-bezier(.2,.8,.3,1),box-shadow .32s,border-color .32s;
   display:flex;flex-direction:column;
 }
-.card--work{cursor:pointer}
+.card--work{cursor:var(--cur-hand),pointer}
 .card:hover{
   transform:translateY(-6px);
   box-shadow:var(--shadow-l);
@@ -627,7 +634,7 @@ p{margin:0}
 .modal__content{max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
 .modal__close{
   position:absolute;right:14px;top:14px;z-index:5;
-  width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;
+  width:38px;height:38px;border-radius:50%;border:0;cursor:var(--cur-hand),pointer;
   display:grid;place-items:center;
   background:rgba(255,255,255,.88);backdrop-filter:blur(8px);
   box-shadow:0 6px 18px -8px rgba(20,16,38,.5);
@@ -644,7 +651,7 @@ p{margin:0}
 /* 公众号推文长图：适应窗口 ⇄ 原宽阅读 */
 .m-hero--tall{
   background:linear-gradient(180deg,#F6F3FE,#FBFAFF);
-  padding:26px;cursor:zoom-in;
+  padding:26px;
 }
 .m-hero--tall img{
   width:auto;max-width:100%;max-height:64vh;
@@ -653,7 +660,7 @@ p{margin:0}
   box-shadow:0 16px 40px -22px rgba(58,42,120,.35);
   display:block;transition:max-height .35s;
 }
-.m-hero--tall.is-zoom{padding:0;background:#fff;cursor:zoom-out}
+.m-hero--tall.is-zoom{padding:0;background:#fff}
 .m-hero--tall.is-zoom img{
   max-height:none;width:auto;max-width:100%;
   border:0;border-radius:0;box-shadow:none;
@@ -693,7 +700,7 @@ p{margin:0}
   font-size:13px;color:#8A6400;line-height:1.8;
 }
 .m-gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 34px 4px}
-.m-gallery img{width:100%;border-radius:12px;cursor:zoom-in;transition:transform .3s;aspect-ratio:3/2;object-fit:cover}
+.m-gallery img{width:100%;border-radius:12px;cursor:var(--cur-hand),pointer;transition:transform .3s;aspect-ratio:3/2;object-fit:cover}
 .m-gallery img:hover{transform:scale(1.015)}
 .m-audio{padding:26px 34px 0}
 .m-audio audio{width:100%}
@@ -717,7 +724,7 @@ body.no-scroll{overflow:hidden}
 .shot{
   margin:0;position:relative;background:#fff;
   border:1px solid rgba(24,20,45,.08);border-radius:20px;
-  padding:12px 12px 0;cursor:pointer;
+  padding:12px 12px 0;cursor:var(--cur-hand),pointer;
   box-shadow:0 12px 28px -18px rgba(58,42,120,.3),0 2px 6px rgba(58,42,120,.05);
   transition:transform .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s,border-color .35s;
 }
@@ -758,7 +765,7 @@ body.no-scroll{overflow:hidden}
 .m-carousel__nav{
   position:absolute;top:50%;transform:translateY(-50%);
   width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);
-  background:rgba(255,255,255,.94);color:var(--ink);cursor:pointer;
+  background:rgba(255,255,255,.94);color:var(--ink);cursor:var(--cur-hand),pointer;
   display:grid;place-items:center;transition:.25s;z-index:2;
   box-shadow:0 10px 22px -14px rgba(60,40,140,.5);
 }
@@ -769,7 +776,7 @@ body.no-scroll{overflow:hidden}
 .m-carousel__bar{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 0 18px}
 .m-carousel__dots{display:flex;gap:7px}
 .m-carousel__dots button{
-  width:7px;height:7px;padding:0;border:0;border-radius:99px;cursor:pointer;
+  width:7px;height:7px;padding:0;border:0;border-radius:99px;cursor:var(--cur-hand),pointer;
   background:rgba(20,16,38,.18);transition:.28s;
 }
 .m-carousel__dots button.is-on{width:20px;background:var(--grad)}
@@ -796,7 +803,7 @@ body.no-scroll{overflow:hidden}
 @media (max-width:760px){
   .nav{padding:14px 18px}
   .nav__links,.nav__cta{display:none}
-  .nav__burger{display:flex;flex-direction:column;gap:4px;margin-left:auto;background:none;border:0;padding:8px;cursor:pointer}
+  .nav__burger{display:flex;flex-direction:column;gap:4px;margin-left:auto;background:none;border:0;padding:8px;cursor:var(--cur-hand),pointer}
   .nav__burger span{display:block;width:22px;height:2px;border-radius:2px;background:var(--ink)}
   .nav.is-open .nav__links{
     display:flex;flex-direction:column;position:absolute;left:14px;right:14px;top:60px;
@@ -853,3 +860,6 @@ body.no-scroll{overflow:hidden}
   .pp__photo{transform:none}
   .floatcard{translate:none}
 }
+
+/* 按下瞬间全站回到指尖手套（由 main.js 给 <html> 加 .is-pressing） */
+html.is-pressing,html.is-pressing *{cursor:var(--cur-arrow),auto!important}

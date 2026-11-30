@@ -1041,3 +1041,13 @@ modalContent.addEventListener("click", (e) => {
     start();
   }
 })();
+/* 按下鼠标的瞬间，把可点击元素的光标切回指尖手套（松开即恢复张开手套） */
+(function initCursorPress() {
+  const root = document.documentElement;
+  const press = () => root.classList.add("is-pressing");
+  const release = () => root.classList.remove("is-pressing");
+  document.addEventListener("pointerdown", press, true);
+  document.addEventListener("pointerup", release, true);
+  document.addEventListener("pointercancel", release, true);
+  window.addEventListener("blur", release);
+})();
