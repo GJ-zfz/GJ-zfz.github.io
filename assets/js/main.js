@@ -547,3 +547,130 @@ modalContent.addEventListener("click", (e) => {
   const img = e.target.closest(".m-gallery img");
   if (img) window.open(img.src, "_blank");
 });
+
+/* ============================================================
+   首屏人像卡：3D 倾斜 + 跟随光标的全息泛光
+   （React Bits <ProfileCard /> 的原生 JS 移植：弹簧阻尼、
+    进场扫光、视差、软高光、镭射光谱、明暗塑形）
+   ============================================================ */
+(function initPortraitCard() {
+  const stage = document.querySelector(".hero__visual");
+  const card = document.getElementById("portraitCard");
+  if (!stage || !card) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const TILT = 12;      // 最大倾斜角（度），对应 tiltStrength
+  const PARALLAX = 8;   // 人像视差（px）
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+  const ax = { p: 0, v: 0, t: 0 };
+  const ay = { p: 0, v: 0, t: 0 };
+  const light = { p: 0, t: 0 };
+
+  let raf = 0, lastT = 0, slowUntil = 0, touchId = null;
+  let w = card.offsetWidth, h = card.offsetHeight;
+
+  const write = () => {
+    const tilt = Math.min(1, Math.hypot(ax.p, ay.p));
+    const on = Math.min(1, Math.max(0, light.p));
+    const s = stage.style;
+    s.setProperty("--rx", (ay.p * TILT).toFixed(3) + "deg");
+    s.setProperty("--ry", (-ax.p * TILT).toFixed(3) + "deg");
+    s.setProperty("--lx", ((ax.p + 1) * 50).toFixed(2) + "%");
+    s.setProperty("--ly", ((ay.p + 1) * 50).toFixed(2) + "%");
+    s.setProperty("--sx", (ax.p * PARALLAX).toFixed(2) + "px");
+    s.setProperty("--sy", (ay.p * PARALLAX).toFixed(2) + "px");
+    s.setProperty("--px", (ax.p * on).toFixed(4));
+    s.setProperty("--py", (ay.p * on).toFixed(4));
+    s.setProperty("--active", on.toFixed(4));
+    s.setProperty("--tilt", (tilt * on).toFixed(4));
+  };
+
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - lastT) / 1000 || 0);
+    lastT = now;
+    const slow = now < slowUntil;
+    const stiffness = slow ? 24 : 120;
+    const damping = slow ? 9 : 16;
+    const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
+    const step = dt / steps;
+    for (let i = 0; i < steps; i++) {
+      for (const axis of [ax, ay]) {
+        axis.v += (stiffness * (axis.t - axis.p) - damping * axis.v) * step;
+        axis.p += axis.v * step;
+      }
+    }
+    const tau = light.t > light.p ? 0.18 : slow ? 0.9 : 0.45;
+    light.p += (light.t - light.p) * (1 - Math.exp(-dt / tau));
+    write();
+
+    const moving =
+      Math.abs(ax.t - ax.p) > 0.0005 || Math.abs(ay.t - ay.p) > 0.0005 ||
+      Math.abs(ax.v) > 0.0005 || Math.abs(ay.v) > 0.0005 ||
+      Math.abs(light.t - light.p) > 0.002;
+    if (moving) {
+      raf = requestAnimationFrame(frame);
+    } else {
+      ax.p = ax.t; ay.p = ay.t; light.p = light.t;
+      write();
+      raf = 0;
+    }
+  };
+
+  const wake = () => {
+    if (raf) return;
+    lastT = performance.now();
+    raf = requestAnimationFrame(frame);
+  };
+
+  const aim = (nx, ny, on = true) => {
+    ax.t = clamp(nx, -1, 1);
+    ay.t = clamp(ny, -1, 1);
+    light.t = on ? 1 : 0;
+    slowUntil = 0;
+    wake();
+  };
+
+  /* 以未被 transform 的舞台区域为参照，避免卡片倾斜后包围盒膨胀导致坐标错位 */
+  const aimAt = (e) => {
+    const r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const sx = Math.min(1, card.offsetWidth / r.width) || 1;
+    const sy = Math.min(1, card.offsetHeight / r.height) || 1;
+    const cx = (e.clientX - r.left) / r.width;
+    const cy = (e.clientY - r.top) / r.height;
+    aim(((cx - 0.5) * 2) / sx, ((cy - 0.5) * 2) / sy);
+  };
+
+  const release = () => aim(0, 0, false);
+
+  stage.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") aimAt(e); });
+  stage.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse") aimAt(e);
+    else if (e.pointerId === touchId) aimAt(e);
+  });
+  stage.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") release(); });
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse") return;
+    touchId = e.pointerId;
+    aimAt(e);
+  });
+  stage.addEventListener("pointerup", (e) => {
+    if (e.pointerId !== touchId) return;
+    touchId = null;
+    release();
+  });
+  stage.addEventListener("pointercancel", (e) => {
+    if (e.pointerId !== touchId) return;
+    touchId = null;
+    release();
+  });
+
+  new ResizeObserver(() => { w = card.offsetWidth; h = card.offsetHeight; write(); }).observe(card);
+
+  /* 进场：左上角扫一道光，1.4s 后收敛 */
+  ax.p = 0.62; ay.p = -0.55; light.p = 1;
+  slowUntil = performance.now() + 1400;
+  write();
+  wake();
+})();
