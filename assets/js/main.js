@@ -1047,7 +1047,8 @@ modalContent.addEventListener("click", (e) => {
     /* 淡出与形变解耦：先让球完整成形并停一会儿，滚到 hero 下半段再整体收掉，
        避免球还没成形就已经半透明、看起来像一团散沙 */
     const fade = 1 - Math.min(1, Math.max(0, (morphScroll - H * 0.44) / (H * 0.18)));
-    if (Math.abs(fade - lastFade) > 0.004) {
+    const fadeDelta = Math.abs(fade - lastFade);
+    if (fadeDelta > 0.004) {
       canvas.style.opacity = String(fade);
       lastFade = fade;
     }
@@ -1094,8 +1095,9 @@ modalContent.addEventListener("click", (e) => {
     c2d.shadowColor = "transparent";
 
     /* 只在“真的在动”时续帧：粒子落位、指针离开、球定格之后立刻停，
-       否则一万多个点每帧空转，滚动时帧率全被吃掉 */
-    if (gathering || bursting || ptr.active || morphK !== morphTarget) raf = requestAnimationFrame(frame);
+       否则一万多个点每帧空转，滚动时帧率全被吃掉。
+       正在淡入淡出的那一段也要继续跑，不然球会一格一格地跳暗。 */
+    if (gathering || bursting || ptr.active || fadeDelta > 0.004 || morphK !== morphTarget) raf = requestAnimationFrame(frame);
   }
 
   /* 滚动进度 → 形变进度：滚过 0.3 屏粒子聚成球，再往下滚就让球淡出。
