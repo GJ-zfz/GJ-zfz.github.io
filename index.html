@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>张福镇 · 个人作品集</title>
 <meta name="description" content="张福镇的个人作品集：新闻摄影、深度报道、数据新闻、新媒体运营、AIGC 短片与广播广告。" />
-<link rel="stylesheet" href="assets/css/style.css?v=20261201d" />
-<link rel="stylesheet" href="assets/css/gooey-nav.css?v=20261201d" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261201g" />
+<link rel="stylesheet" href="assets/css/gooey-nav.css?v=20261201g" />
 </head>
 <body>
 
@@ -42,6 +42,13 @@
 
 <!-- ============ Hero ============ -->
 <section class="hero" id="top">
+  <!-- 首屏动态背景：低透明度氛围层，不与文字抢视觉 -->
+  <div class="hero__video" id="heroVideo" aria-hidden="true">
+    <video class="hero__video-el" id="heroVideoEl" muted loop playsinline preload="none"
+           disablepictureinpicture tabindex="-1"></video>
+    <span class="hero__video-veil"></span>
+  </div>
+
   <div class="hero__glow hero__glow--1"></div>
   <div class="hero__glow hero__glow--2"></div>
   <div class="hero__glow hero__glow--3"></div>
@@ -467,9 +474,10 @@
   </div>
 </div>
 
-<script src="assets/js/main.js?v=20261201d"></script>
-  <script src="assets/js/cursor.js?v=20261201d" defer></script>
-  <script src="assets/js/crosshair.js?v=20261201d" defer></script>
-  <script src="assets/js/gooey-nav.js?v=20261201d" defer></script>
+<script src="assets/js/main.js?v=20261201g"></script>
+  <script src="assets/js/cursor.js?v=20261201g" defer></script>
+  <script src="assets/js/crosshair.js?v=20261201g" defer></script>
+  <script src="assets/js/gooey-nav.js?v=20261201g" defer></script>
+  <script src="assets/js/hero-video.js?v=20261201g" defer></script>
 </body>
 </html>
