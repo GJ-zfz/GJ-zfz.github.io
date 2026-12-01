@@ -710,6 +710,9 @@ modalContent.addEventListener("click", (e) => {
 
   let parts = [];
   let W = 0, H = 0, PAD = 0, dpr = 1;
+  /* 滚动形变进度：morphTarget 由滚动位置算出，morphK 平滑跟随 */
+  let morphK = 0, morphTarget = 0, lastFade = 1, morphScroll = 0;
+  const ballCenter = { x: 0, y: 0, r: 200 };
   let raf = 0, lastT = 0, startAt = 0;
   let gathering = false, bursting = false, visible = true, alive = true;
   let built = false, rebuildTimer = 0;
@@ -741,6 +744,8 @@ modalContent.addEventListener("click", (e) => {
   function build(animate) {
     const rect = title.getBoundingClientRect();
     if (rect.width < 20 || rect.height < 12) return;
+    const hRect = hero.getBoundingClientRect();
+    if (hRect.width < 80) return;
 
     const cs = window.getComputedStyle(title);
     let fs = parseFloat(cs.fontSize) || 48;
@@ -749,18 +754,21 @@ modalContent.addEventListener("click", (e) => {
     const ls = !lsRaw || lsRaw === "normal" ? "0px" : lsRaw;
 
     PAD = Math.max(6, Math.round(fs * 0.2));
-    W = Math.max(1, Math.round(rect.width));
-    H = Math.max(1, Math.round(rect.height));
+    /* W/H = canvas（整块 hero）尺寸；TW/TH = 标题自身尺寸，用来采样字形 */
+    W = Math.max(1, Math.round(hRect.width));
+    H = Math.max(1, Math.round(hRect.height));
+    const TW = Math.max(1, Math.round(rect.width));
+    const TH = Math.max(1, Math.round(rect.height));
+    const offX = rect.left - hRect.left;
+    const offY = rect.top - hRect.top;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    canvas.style.top = -PAD + "px";
-    canvas.style.height = H + PAD * 2 + "px";
     canvas.width = Math.max(1, Math.round(W * dpr));
-    canvas.height = Math.max(1, Math.round((H + PAD * 2) * dpr));
+    canvas.height = Math.max(1, Math.round(H * dpr));
 
     const off = document.createElement("canvas");
-    off.width = W;
-    off.height = H + PAD * 2;
+    off.width = TW;
+    off.height = TH + PAD * 2;
     const oc = off.getContext("2d", { willReadFrequently: true });
     if (!oc) return;
 
@@ -779,8 +787,8 @@ modalContent.addEventListener("click", (e) => {
     /* 极窄屏下若单行宽度超出容器，等比缩小字号避免被裁切 */
     let widest = 0;
     for (let i = 0; i < lines.length; i++) widest = Math.max(widest, oc.measureText(lines[i]).width);
-    if (widest > W) {
-      const k = (W / widest) * 0.98;
+    if (widest > TW) {
+      const k = (TW / widest) * 0.98;
       fs = fs * k;
       lh = lh * k;
       PAD = Math.max(6, Math.round(fs * 0.2));
@@ -816,7 +824,7 @@ modalContent.addEventListener("click", (e) => {
     const data = oc.getImageData(0, 0, off.width, off.height).data;
     const samples = [];
     for (let y = 0; y < off.height; y += STEP) {
-      for (let x = 0; x < W; x += STEP) {
+      for (let x = 0; x < TW; x += STEP) {
         const idx = (y * off.width + x) * 4;
         if (data[idx + 3] <= 40) continue;
         samples.push(x, y, data[idx], data[idx + 1], data[idx + 2]);
@@ -827,15 +835,29 @@ modalContent.addEventListener("click", (e) => {
     if (!total) return;
     const stride = Math.max(1, Math.ceil(total / MAX_PARTS));
 
+    /* 滚动形变目标：球面点云（黄金角均匀分布，旋转时不会聚成一条线） */
+    const ballCX = offX + TW / 2;
+    const ballCY = offY + TH / 2;
+    const ballR = Math.max(120, Math.min(W * 0.28, 168, TH * 1.05));
+    const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+    const cnt = Math.ceil(total / stride);
+
     const next = [];
     for (let i = 0; i < total; i += stride) {
       const o = i * 5;
-      const tx = samples[o] + 0.5;
-      const ty = samples[o + 1] + 0.5;
+      const tx = offX + samples[o] + 0.5;
+      const ty = offY - PAD + samples[o + 1] + 0.5;
       const seed = ((i * 9301 + 49297) % 233280) / 233280;
       const depth = 0.45 + (((i * 233 + 97) % 1000) / 1000) * 0.9;
       const ang = seed * TAU;
       const dist = SCATTER * (0.35 + depth * 0.75);
+
+      const j = i / stride;
+      const yy = 1 - (2 * (j + 0.5)) / cnt;
+      const ring = Math.sqrt(Math.max(0, 1 - yy * yy));
+      const th = GOLDEN * j;
+      const jitter = 0.92 + seed * 0.16;
+
       next.push({
         tx: tx, ty: ty,
         sx: animate ? tx + Math.cos(ang) * dist + (seed - 0.5) * SCATTER * 0.45 : tx,
@@ -843,14 +865,24 @@ modalContent.addEventListener("click", (e) => {
         r: samples[o + 2], g: samples[o + 3], b: samples[o + 4],
         seed: seed, depth: depth,
         delay: animate ? seed * STAGGER : 0,
+        /* 球面目标（相对球心）与形变延迟 */
+        mx: Math.cos(th) * ring * ballR * jitter,
+        my: yy * ballR * jitter,
+        mz: Math.sin(th) * ring * ballR * jitter,
+        mDelay: seed * 0.34,
         ox: 0, oy: 0, vx: 0, vy: 0
       });
     }
+    ballCenter.x = ballCX;
+    ballCenter.y = ballCY;
+    ballCenter.r = ballR;
 
     parts = next;
     bursting = false;
     built = true;
+    lastFade = -1; /* 强制下一帧重写 opacity（可能刚从形变态重建） */
     wrap.classList.add("is-particle");
+    canvas.classList.add("is-live");
 
     if (animate) {
       gathering = true;
@@ -890,6 +922,21 @@ modalContent.addEventListener("click", (e) => {
     const frames = Math.max(dt * 60, 0.001);
     const chase = 1 - Math.pow(0.8, frames);
     const tSec = now * 0.001;
+
+    /* 形变进度跟随滚动（带一点弹性，避免滚轮一格一格跳） */
+    if (Math.abs(morphK - morphTarget) > 0.0008) {
+      morphK += (morphTarget - morphK) * Math.min(1, chase * 1.2);
+      if (Math.abs(morphK - morphTarget) < 0.002) morphK = morphTarget;
+    } else {
+      morphK = morphTarget;
+    }
+    const morphing = morphK > 0.002;
+    const spin = tSec * 0.5 + morphK * 1.4;
+    const cosS = Math.cos(spin), sinS = Math.sin(spin);
+    const bcx = ballCenter.x;
+    /* 球心跟着补偿一部分滚动量：让球在视口里停留久一点，而不是立刻被顶出去 */
+    const bcy = Math.min(ballCenter.y + morphScroll * 0.45, H - ballCenter.r * 0.6);
+    const perspDen = ballCenter.r * 3;
 
     if (ptr.active) {
       if (!ptr.primed) { ptr.sx = ptr.x; ptr.sy = ptr.y; ptr.primed = true; }
@@ -938,18 +985,43 @@ modalContent.addEventListener("click", (e) => {
         const dx = bx - ptr.sx;
         const dy = by - ptr.sy;
         const d = Math.hypot(dx, dy);
-        if (d > 0 && d < RADIUS) {
-          const f = Math.pow(1 - d / RADIUS, 2) * REPEL;
+        const rad2 = RADIUS * (1 - morphK * 0.55);
+        if (d > 0 && d < rad2) {
+          const f = Math.pow(1 - d / rad2, 2) * REPEL * (1 - morphK * 0.5);
           bx += (dx / d) * f;
           by += (dy / d) * f;
         }
       }
 
+      /* 滚动的后半段：粒子飞向球面目标点，各自带一点延迟 */
+      let pers = 1;
+      if (morphing) {
+        const kk = Math.min(1, Math.max(0, (morphK - p.mDelay) / (1 - p.mDelay)));
+        if (kk > 0) {
+          const e = 1 - Math.pow(1 - kk, 3);
+          const rx = p.mx * cosS - p.mz * sinS;
+          const rz = p.mx * sinS + p.mz * cosS;
+          pers = 1 / (1 - rz / perspDen);
+          bx += (bcx + rx * pers - bx) * e;
+          by += (bcy + p.my * pers - by) * e;
+        }
+      }
+
       const off2 = Math.hypot(bx - p.tx, by - p.ty);
       let tone = 0;
-      if (off2 > DEADZONE) tone = Math.min(TONES - 1, Math.round(((off2 - DEADZONE) / HEAT_RANGE) * (TONES - 1)));
+      if (morphing) {
+        /* 球的体积感：靠近相机的点深、背面的点淡，才不会糊成一坨黑点 */
+        const near = Math.min(1, Math.max(0, (pers - 0.8) / 0.6));
+        tone = Math.round((1 - near) * (TONES - 1) * 0.82);
+      } else if (off2 > DEADZONE) {
+        tone = Math.min(TONES - 1, Math.round(((off2 - DEADZONE) / HEAT_RANGE) * (TONES - 1)));
+      }
 
-      const key = (tone << 18) | ((p.r >> 2) << 12) | ((p.g >> 2) << 6) | (p.b >> 2);
+      /* 球体用站点主色统一着色，否则原文字的黑+渐变混在一起会花 */
+      const pr = morphing ? 108 : p.r;
+      const pg = morphing ? 78 : p.g;
+      const pb = morphing ? 242 : p.b;
+      const key = (tone << 18) | ((pr >> 2) << 12) | ((pg >> 2) << 6) | (pb >> 2);
       let arr = buckets.get(key);
       if (!arr) { arr = []; buckets.set(key, arr); }
       arr.push(bx, by);
@@ -958,8 +1030,15 @@ modalContent.addEventListener("click", (e) => {
     if (gathering && now - startAt > DURATION + STAGGER + 80) gathering = false;
     if (bursting && settle) bursting = false;
 
+    /* 球体快成形时整体淡出，交给下面的板块（提前收，避免压到统计条） */
+    const fade = morphK <= 0.58 ? 1 : Math.max(0, 1 - (morphK - 0.58) / 0.26);
+    if (Math.abs(fade - lastFade) > 0.004) {
+      canvas.style.opacity = String(fade);
+      lastFade = fade;
+    }
+
     c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c2d.clearRect(0, 0, W, H + PAD * 2);
+    c2d.clearRect(0, 0, W, H);
     const rad = SIZE / 2;
 
     buckets.forEach((arr, key) => {
@@ -989,8 +1068,28 @@ modalContent.addEventListener("click", (e) => {
     c2d.shadowBlur = 0;
     c2d.shadowColor = "transparent";
 
-    if (gathering || bursting || ptr.active || DRIFT > 0) raf = requestAnimationFrame(frame);
+    /* 球体成形期间要一直转，不能因为“已达目标进度”就停帧 */
+    const spinning = morphK > 0.15 && lastFade > 0.02;
+    if (gathering || bursting || ptr.active || DRIFT > 0 || morphK !== morphTarget || spinning) raf = requestAnimationFrame(frame);
   }
+
+  /* 滚动进度 → 形变进度：滚过半屏粒子聚成球，再继续滚就淡出 */
+  /* 滚动进度 → 形变进度：滚过半屏粒子聚成球，再继续滚就淡出。
+     窄屏（≤1024，hero 已变单列）不做形变：球会变成挂在顶边的半颗，
+     那里只让粒子标题随页面自然滚出即可。 */
+  const onScrollMorph = () => {
+    const vh = window.innerHeight || 800;
+    morphScroll = window.scrollY;
+    const wide = window.innerWidth > 1024;
+    const raw = wide ? morphScroll / (vh * 0.62) : 0;
+    morphTarget = Math.min(1, Math.max(0, raw));
+    /* 文字先退场，给球留出干净的区域 */
+    hero.classList.toggle("is-morphing", morphTarget > 0.34);
+    wake();
+  };
+  window.addEventListener("scroll", onScrollMorph, { passive: true });
+  window.addEventListener("resize", onScrollMorph, { passive: true });
+  onScrollMorph();
 
   hero.addEventListener("pointermove", (e) => {
     const r = canvas.getBoundingClientRect();
@@ -1016,7 +1115,7 @@ modalContent.addEventListener("click", (e) => {
     new IntersectionObserver((entries) => {
       visible = entries[0].isIntersecting;
       if (visible) wake();
-    }, { threshold: 0 }).observe(wrap);
+    }, { threshold: 0 }).observe(hero);
   }
 
   document.addEventListener("visibilitychange", () => {
@@ -1029,7 +1128,7 @@ modalContent.addEventListener("click", (e) => {
       if (!built) return;
       clearTimeout(rebuildTimer);
       rebuildTimer = setTimeout(() => build(false), 180);
-    }).observe(wrap);
+    }).observe(hero);
   }
 
   const start = () => {
