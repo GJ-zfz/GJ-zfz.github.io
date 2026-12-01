@@ -761,12 +761,10 @@ body.no-scroll{overflow:hidden}
 .reveal.in{opacity:1;transform:none}
 
 /* ---------------- 视频作品：焦点轮播 ---------------- */
-.flow{position:relative;margin-top:14px}
+.flow{position:relative;margin-top:14px;--flow-w:clamp(250px,28.6vw,410px)}
 .flow__stage{
-  --flow-w:clamp(238px,27vw,378px);
-  --flow-step:calc(var(--flow-w) * 1.05);
   position:relative;
-  height:calc(var(--flow-w) / 1.5 + 96px);
+  height:calc(var(--flow-w) / 1.5 + 72px);
   perspective:1500px;
   perspective-origin:50% 46%;
   touch-action:pan-y;
@@ -788,7 +786,10 @@ body.no-scroll{overflow:hidden}
     0 30px 64px -26px color-mix(in srgb,var(--c1) 42%,rgba(24,18,60,.5)),
     0 8px 26px -10px rgba(24,18,60,.22);
 }
-.flow__img{display:block;width:100%;height:100%;object-fit:cover}
+.flow__card{-webkit-user-select:none;user-select:none}
+/* 图片默认可拖拽，按住卡片横向拖动会触发原生图片拖动并 cancel 掉 pointer，
+   拖拽切换就失灵了 */
+.flow__img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none}
 .flow__card::after{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
@@ -821,13 +822,41 @@ body.no-scroll{overflow:hidden}
 }
 .flow__play svg{width:20px;height:20px;fill:#fff;margin-left:3px}
 .flow__card.is-active .flow__play{opacity:1;transform:scale(1)}
+/* 左右翻页：浮在两张侧卡外的空白里，白玻璃底跟站点其他控件一致 */
+.flow__arrow{
+  position:absolute;z-index:30;
+  top:calc((var(--flow-w) / 1.5 + 72px) / 2);
+  left:-58px;width:50px;height:50px;margin-top:-25px;padding:0;border:0;border-radius:50%;
+  display:grid;place-items:center;
+  background:rgba(255,255,255,.84);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 12px 30px -14px rgba(36,26,80,.5),inset 0 0 0 1px rgba(107,76,240,.14);
+  color:var(--ink2);cursor:pointer;
+  transition:background .3s cubic-bezier(.2,.8,.3,1),color .3s,transform .3s cubic-bezier(.2,.8,.3,1),box-shadow .3s,opacity .3s;
+}
+.flow__arrow svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.flow__arrow--next{left:auto;right:-58px}
+.flow__arrow:hover{background:linear-gradient(135deg,#6B4CF0,#F2688E);color:#fff;transform:scale(1.07);box-shadow:0 16px 32px -14px rgba(107,76,240,.55)}
+.flow__arrow:active{transform:scale(.97)}
+.flow__arrow:focus-visible{outline:2px solid rgba(107,76,240,.6);outline-offset:3px}
+.flow__arrow:disabled{opacity:.3;cursor:default;transform:none;background:rgba(255,255,255,.84);color:var(--ink2);box-shadow:0 10px 26px -22px rgba(36,26,80,.4)}
 .flow__dots{display:flex;justify-content:center;gap:8px;margin-top:6px}
 .flow__dots button{
-  width:7px;height:7px;padding:0;border:0;border-radius:999px;
+  width:8px;height:8px;padding:0;border:0;border-radius:999px;
   background:rgba(24,20,45,.16);cursor:pointer;
   transition:width .32s cubic-bezier(.2,.8,.3,1),background .32s;
 }
-.flow__dots button.is-on{width:24px;background:linear-gradient(90deg,#6B4CF0,#F2688E)}
+.flow__dots button.is-on{width:26px;background:linear-gradient(90deg,#6B4CF0,#F2688E)}
+
+@media (max-width:1360px){
+  .flow__arrow{left:0}
+  .flow__arrow--next{left:auto;right:0}
+}
+@media (max-width:900px){
+  .flow__arrow{left:-4px;width:40px;height:40px;margin-top:-20px}
+  .flow__arrow--next{left:auto;right:-4px}
+  .flow__arrow svg{width:18px;height:18px}
+}
 
 /* ---------------- 公众号推文截图 ---------------- */
 .grid--media{grid-template-columns:repeat(4,1fr);gap:20px;margin-top:26px}
@@ -921,6 +950,7 @@ body.no-scroll{overflow:hidden}
   }
   .flow__card .flow__play{opacity:1;transform:scale(1)}
   .flow__dots{display:none}
+  .flow__arrow{display:none}
   .nav{padding:14px 18px}
   .nav__links{display:none}
   .nav__burger{display:flex;flex-direction:column;gap:4px;margin-left:auto;background:none;border:0;padding:8px;cursor:var(--cur-hand),pointer}

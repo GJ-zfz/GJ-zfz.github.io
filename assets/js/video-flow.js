@@ -1,6 +1,7 @@
-/* 视频作品：焦点轮播
-   - 三张卡固定槽位，中心卡抬起、放大、去模糊；两侧后退并朝中心微转
-   - 拖动 / 横向滚轮 / 方向键 / 圆点都能切换，松手按速度吸附
+/* 视频作品：焦点轮播（首尾相接，循环轮动）
+   - 当前这张永远落在舞台正中并被放大，两侧各留一张后退的卡
+   - 左右箭头 / 拖动 / 横向滚轮 / 方向键 / 圆点都能切换到下一部
+   - 点到头会绕回另一端，所以任何一页两侧都不空
    - 点击非中心卡先归位，点击中心卡才交给 main.js 打开弹窗
    - ≤760px 交给 CSS 退化成竖排，本脚本不参与 */
 (function () {
@@ -14,6 +15,8 @@
   if (cards.length < 2) return;
 
   var dots = Array.prototype.slice.call(document.querySelectorAll("#flowDots button"));
+  var prevBtn = document.getElementById("flowPrev");
+  var nextBtn = document.getElementById("flowNext");
   var n = cards.length;
   var flat = window.matchMedia("(max-width:760px)");
 
@@ -33,6 +36,15 @@
     return Math.min(b, Math.max(a, v));
   }
 
+  /* 环形相对位置：把 i 相对 cur 的差折算到 [-n/2, n/2]，
+     整排首尾相接，任何一张都能轮到正中，两侧不会空出一边 */
+  function rel(i) {
+    var d = i - cur;
+    d = ((d % n) + n) % n;
+    if (d > n * 0.5) d -= n;
+    return d;
+  }
+
   function apply() {
     if (flat.matches) {
       for (var k = 0; k < n; k++) {
@@ -45,39 +57,26 @@
     }
 
     var cw = cards[0].offsetWidth || 320;
-    var step = cw * 0.96;
-    /* 槽位整体随位置轻微平移，让“当前在哪一页”看得出来 */
-    var drift = (1 - cur) * step * 0.42;
-
-    /* 把整排推回舞台内，任何一张都不会被视口硬切 */
-    var half = stage.clientWidth / 2;
-    var minX = Infinity, maxX = -Infinity;
-    for (var m = 0; m < n; m++) {
-      var mx = (m - 1) * step + drift;
-      if (mx < minX) minX = mx;
-      if (mx > maxX) maxX = mx;
-    }
-    minX -= cw / 2;
-    maxX += cw / 2;
-    var shift = 0;
-    if (maxX > half) shift -= maxX - half;
-    if (minX + shift < -half) shift += -half - (minX + shift);
+    var step = cw * 0.94;  /* 相邻槽位间距：正好让两侧各留一张完整可见，又不互相压标题 */
 
     for (var i = 0; i < n; i++) {
       var el = cards[i];
-      var d = i - cur;
+      var d = rel(i);
       var ad = Math.min(1, Math.abs(d));      // 距离归一到 0..1
-      var x = (i - 1) * step + drift + shift;
-      var y = -12 * (1 - ad);                 // 中心卡抬起
-      var z = -90 * ad;                       // 两侧后退
-      var rot = (d > 0 ? -1 : 1) * 11 * ad;   // 朝中心微转
-      var s = 1 - 0.12 * ad;
+      var x = d * step;                       // 当前这张永远落在舞台正中
+      var y = -14 * (1 - ad);                 // 中心卡抬起
+      var z = -80 * ad;                       // 两侧后退
+      var rot = (d > 0 ? -1 : 1) * 12 * ad;   // 朝中心微转
+      var s = 1.06 - 0.22 * ad;               // 中心放大到 1.06，两侧压到 0.84
+      /* |d| 过了 1 就一路淡到透明：正好盖住环形换位的那一瞬
+         （换位发生在 |d|=n/2，那时卡片已经看不见了） */
+      var far = clamp((Math.abs(d) - 1) / 0.5, 0, 1);
 
       el.style.transform =
         "translate3d(calc(-50% + " + x.toFixed(1) + "px), calc(-50% + " + y.toFixed(1) + "px), " + z.toFixed(1) + "px)" +
         " rotateY(" + rot.toFixed(2) + "deg)" +
         " scale(" + s.toFixed(3) + ")";
-      el.style.opacity = (1 - 0.28 * ad).toFixed(3);
+      el.style.opacity = ((1 - 0.25 * ad) * (1 - far)).toFixed(3);
       el.style.zIndex = String(100 - Math.round(ad * 20));
       el.style.filter = ad < 0.02 ? "none" : "saturate(" + (1 - 0.15 * ad).toFixed(2) + ")";
       el.classList.toggle("is-active", Math.abs(d) < 0.5);
@@ -85,18 +84,25 @@
   }
 
   function syncDots() {
-    var k = Math.round(cur);
+    var k = ((Math.round(cur) % n) + n) % n;
     for (var i = 0; i < dots.length; i++) dots[i].classList.toggle("is-on", i === k);
   }
 
   function tick() {
     raf = 0;
-    cur += (pos - cur) * 0.16;
-    if (Math.abs(pos - cur) < 0.0008) cur = pos;
+    cur += (pos - cur) * 0.22;
+    if (Math.abs(pos - cur) < 0.002) cur = pos;
     apply();
     if (cur !== pos) {
       raf = requestAnimationFrame(tick);
     } else {
+      /* 落位后把位置折回 [0,n)：环形布局下画面完全一致，看不出跳动 */
+      var k = Math.floor(pos / n) * n;
+      if (k) {
+        pos -= k;
+        cur -= k;
+        apply();
+      }
       syncDots();
     }
   }
@@ -105,8 +111,17 @@
     if (!raf) raf = requestAnimationFrame(tick);
   }
 
+  /* 往前/往后走一格（不夹紧，越界由 tick 落位后折回） */
   function go(i) {
-    pos = clamp(i, 0, n - 1);
+    pos = i;
+    wake();
+  }
+
+  /* 直接跳到某一张：走环形最短的一侧 */
+  function goIndex(i) {
+    var d = ((i - cur) % n + n) % n;
+    if (d > n * 0.5) d -= n;
+    pos = Math.round(cur) + d;
     wake();
   }
 
@@ -132,8 +147,8 @@
     if (Math.abs(dx) > moved) moved = Math.abs(dx);
 
     var cw = cards[0].offsetWidth || 320;
-    var step = cw * 0.96;
-    pos = clamp(startPos - dx / (step * 0.9), 0, n - 1);
+    var step = cw * 0.94;
+    pos = clamp(startPos - dx / (step * 0.9), startPos - 1.4, startPos + 1.4);
 
     var now = performance.now();
     var dt = Math.max(1, now - lastT);
@@ -152,7 +167,7 @@
     /* 甩动给一点惯性，再吸附到最近的整数位 */
     var target = pos;
     if (Math.abs(vel) > 0.55) target = pos - Math.sign(vel) * 0.35;
-    pos = clamp(Math.round(target), 0, n - 1);
+    pos = Math.round(target);
     wake();
   }
 
@@ -169,10 +184,10 @@
         return;
       }
       var i = cards.indexOf(card);
-      if (i === Math.round(cur)) return;   // 中心卡：交给 main.js
+      if (i === ((Math.round(cur) % n) + n) % n) return;   // 中心卡：交给 main.js
       e.preventDefault();
       e.stopPropagation();
-      go(i);
+      goIndex(i);
     },
     true
   );
@@ -184,11 +199,11 @@
       if (flat.matches) return;
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
-      pos = clamp(pos + e.deltaX / 220, 0, n - 1);
+      pos = clamp(pos + e.deltaX / 220, cur - 1.4, cur + 1.4);
       wake();
       clearTimeout(wheelT);
       wheelT = setTimeout(function () {
-        pos = clamp(Math.round(pos), 0, n - 1);
+        pos = Math.round(pos);
         wake();
       }, 150);
     },
@@ -206,10 +221,22 @@
     }
   });
 
+  /* ---------- 左右箭头 ---------- */
+  if (prevBtn) {
+    prevBtn.addEventListener("click", function () {
+      go(Math.round(cur) - 1);
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener("click", function () {
+      go(Math.round(cur) + 1);
+    });
+  }
+
   /* ---------- 圆点 ---------- */
   dots.forEach(function (d) {
     d.addEventListener("click", function () {
-      go(Number(d.dataset.go));
+      goIndex(Number(d.dataset.go));
     });
   });
 
