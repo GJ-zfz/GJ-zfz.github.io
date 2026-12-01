@@ -102,13 +102,6 @@ p{margin:0}
   content:"";position:absolute;left:13px;right:13px;bottom:3px;height:2px;
   border-radius:2px;background:var(--grad);
 }
-.nav__cta{
-  padding:9px 18px;border-radius:999px;font-size:14px;font-weight:700;color:#fff;
-  background:var(--grad);background-size:160% 100%;
-  box-shadow:0 8px 22px -10px rgba(107,76,240,.7);
-  transition:transform .2s,box-shadow .2s,background-position .5s;
-}
-.nav__cta:hover{transform:translateY(-2px);background-position:100% 0;box-shadow:0 12px 26px -10px rgba(107,76,240,.8)}
 .nav__burger{display:none}
 
 /* ---------------- Hero ---------------- */
@@ -802,7 +795,7 @@ body.no-scroll{overflow:hidden}
 }
 @media (max-width:760px){
   .nav{padding:14px 18px}
-  .nav__links,.nav__cta{display:none}
+  .nav__links{display:none}
   .nav__burger{display:flex;flex-direction:column;gap:4px;margin-left:auto;background:none;border:0;padding:8px;cursor:var(--cur-hand),pointer}
   .nav__burger span{display:block;width:22px;height:2px;border-radius:2px;background:var(--ink)}
   .nav.is-open .nav__links{
