@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>张福镇 · 个人作品集</title>
 <meta name="description" content="张福镇的个人作品集：新闻摄影、深度报道、数据新闻、新媒体运营、AIGC 短片与广播广告。" />
-<link rel="stylesheet" href="assets/css/style.css?v=20261130m" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261130n" />
+<link rel="stylesheet" href="assets/css/gooey-nav.css?v=20261130n" />
 </head>
 <body>
 
@@ -16,12 +17,25 @@
     <span>张福镇</span>
     <em>PORTFOLIO</em>
   </a>
-  <nav class="nav__links">
-    <a href="#video">视频作品</a>
-    <a href="#media">新媒体运营</a>
-    <a href="#news">新闻作品</a>
-    <a href="#ad">广告作品</a>
-    <a href="#about">关于我</a>
+  <nav class="nav__links gooey" id="gooeyNav">
+    <div class="gooey__stage" id="gooeyStage">
+      <canvas class="gooey__canvas" id="gooeyCanvas" aria-hidden="true"></canvas>
+      <span class="gooey__fallback" id="gooeyFallback" aria-hidden="true"></span>
+      <ul class="gooey__list" id="gooeyList">
+        <li class="gooey__item"><a class="gooey__link" href="#video">视频作品</a></li>
+        <li class="gooey__item"><a class="gooey__link" href="#media">新媒体运营</a></li>
+        <li class="gooey__item"><a class="gooey__link" href="#news">新闻作品</a></li>
+        <li class="gooey__item"><a class="gooey__link" href="#ad">广告作品</a></li>
+        <li class="gooey__item"><a class="gooey__link" href="#about">关于我</a></li>
+      </ul>
+      <ul class="gooey__list gooey__list--active" id="gooeyOverlay" aria-hidden="true">
+        <li class="gooey__item"><span class="gooey__link">视频作品</span></li>
+        <li class="gooey__item"><span class="gooey__link">新媒体运营</span></li>
+        <li class="gooey__item"><span class="gooey__link">新闻作品</span></li>
+        <li class="gooey__item"><span class="gooey__link">广告作品</span></li>
+        <li class="gooey__item"><span class="gooey__link">关于我</span></li>
+      </ul>
+    </div>
   </nav>
   <a class="nav__cta" href="#contact">联系我</a>
   <button class="nav__burger" id="burger" aria-label="菜单"><span></span><span></span><span></span></button>
@@ -454,8 +468,9 @@
   </div>
 </div>
 
-<script src="assets/js/main.js?v=20261130m"></script>
-  <script src="assets/js/cursor.js?v=20261130m" defer></script>
-  <script src="assets/js/crosshair.js?v=20261130m" defer></script>
+<script src="assets/js/main.js?v=20261130n"></script>
+  <script src="assets/js/cursor.js?v=20261130n" defer></script>
+  <script src="assets/js/crosshair.js?v=20261130n" defer></script>
+  <script src="assets/js/gooey-nav.js?v=20261130n" defer></script>
 </body>
 </html>

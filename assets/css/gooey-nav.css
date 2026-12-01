@@ -1,0 +1,147 @@
+/* ============================================================
+   导航栏果冻药丸（移植 React Bits <GooeyNav />）
+   - 选中项是一个紫→粉渐变药丸，切换时碎成液滴飞向新位置
+   - 药丸由 gooey-nav.js 用 WebGL2 绘制；无 WebGL2 时退回纯色药丸
+   - 窄屏（<900px）关闭该效果，保留原来的文字高亮
+   ============================================================ */
+
+.gooey__stage {
+  position: relative;
+  display: flex;
+  max-width: 100%;
+}
+
+.gooey__canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.gooey__fallback {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  display: none;
+  border-radius: 999px;
+  background: linear-gradient(100deg, #6b4cf0 0%, #9b4be8 42%, #f2688e 100%);
+  box-shadow: 0 10px 22px -12px rgba(107, 76, 240, 0.75);
+  pointer-events: none;
+}
+
+.gooey__list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gooey__list--active {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  color: #fff;
+  visibility: hidden;
+  clip-path: inset(100%);
+  pointer-events: none;
+}
+
+.gooey__item {
+  display: flex;
+}
+
+.nav__links.gooey .gooey__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease;
+}
+
+/* 药丸区内的文字：白色，且与下层完全同宽（不加粗，否则会错位） */
+.gooey__list--active .nav__links.gooey .gooey__link {
+  color: #fff;
+}
+
+/* 覆盖站点原有的导航高亮：位移与加粗交给药丸，文字保持同一重量 */
+.nav__links.gooey a:hover {
+  color: var(--ink);
+  background: none;
+}
+
+.nav__links.gooey a.is-active {
+  color: var(--ink2);
+  font-weight: 500;
+}
+
+.nav__links.gooey a.is-active::after {
+  display: none;
+}
+
+@media (hover: hover) {
+  .gooey__list .gooey__link:hover {
+    color: var(--ink);
+  }
+}
+
+.nav__links.gooey .gooey__link:focus-visible {
+  outline: 2px solid var(--v);
+  outline-offset: 2px;
+}
+
+/* 窄屏 / 移动端菜单里不做果冻效果，回到纯文字高亮 */
+@media (max-width: 899px) {
+  .gooey__canvas,
+  .gooey__fallback,
+  .gooey__list--active {
+    display: none !important;
+  }
+
+  .nav__links.gooey a.is-active {
+    color: var(--v);
+    font-weight: 700;
+  }
+
+  .nav__links.gooey a.is-active::after {
+    display: block;
+  }
+}
+
+/* 移动端展开菜单时，列表回到纵向排列（与站点原有汉堡菜单一致） */
+@media (max-width: 760px) {
+  .nav.is-open .gooey__stage {
+    display: block;
+    width: 100%;
+  }
+
+  .nav.is-open .gooey__list {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .nav.is-open .gooey__item {
+    display: block;
+  }
+
+  .nav.is-open .nav__links.gooey .gooey__link {
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+}

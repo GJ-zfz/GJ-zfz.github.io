@@ -82,6 +82,8 @@
     if (!el || !el.closest) return null;
     var found;
     try { found = el.closest(TARGET); } catch (e) { found = null; }
+    /* 导航栏里的果冻药丸已经是很强的反馈，再套一层锁框会打架 */
+    if (found && found.closest && found.closest(".nav")) return null;
     return found;
   }
 
