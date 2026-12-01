@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>张福镇 · 个人作品集</title>
 <meta name="description" content="张福镇的个人作品集：新闻摄影、深度报道、数据新闻、新媒体运营、AIGC 短片与广播广告。" />
-<link rel="stylesheet" href="assets/css/style.css?v=20261201w" />
-<link rel="stylesheet" href="assets/css/gooey-nav.css?v=20261201w" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261202b" />
+<link rel="stylesheet" href="assets/css/gooey-nav.css?v=20261202b" />
 </head>
 <body>
 
@@ -127,7 +127,7 @@
   <div class="flow" id="videoFlow">
     <div class="flow__stage" id="flowStage" tabindex="0" aria-label="视频作品轮播，可拖动或按左右方向键切换">
       <article class="flow__card card--work" data-work="bug" style="--c1:#2AB8A6;--c2:#38D6A8" aria-label="《我在故宫修BUG》，查看详情">
-        <img class="flow__img" src="assets/img/card-bug.jpg" alt="AIGC 短片《我在故宫修BUG》画面" loading="lazy" />
+        <img class="flow__img" src="assets/img/card-bug.jpg" alt="AIGC 短片《我在故宫修BUG》画面" loading="lazy" draggable="false" />
         <span class="flow__dur">2′58″</span>
         <span class="flow__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
         <div class="flow__cap">
@@ -137,7 +137,7 @@
       </article>
 
       <article class="flow__card card--work" data-work="yushu" style="--c1:#F2913D;--c2:#E8434F" aria-label="《玉树赛马》，查看详情">
-        <img class="flow__img" src="assets/img/card-yushu.jpg" alt="AIGC 短片《玉树赛马》画面" loading="lazy" />
+        <img class="flow__img" src="assets/img/card-yushu.jpg" alt="AIGC 短片《玉树赛马》画面" loading="lazy" draggable="false" />
         <span class="flow__award">一等奖</span>
         <span class="flow__dur">1′12″</span>
         <span class="flow__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
@@ -148,7 +148,7 @@
       </article>
 
       <article class="flow__card card--work" data-work="ruchang" style="--c1:#5B7CFA;--c2:#8E5BFA" aria-label="《入场》，查看详情">
-        <img class="flow__img" src="assets/img/card-ruchang.jpg" alt="微电影《入场》剧照" loading="lazy" />
+        <img class="flow__img" src="assets/img/card-ruchang.jpg" alt="微电影《入场》剧照" loading="lazy" draggable="false" />
         <span class="flow__dur">5′57″</span>
         <span class="flow__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
         <div class="flow__cap">
@@ -157,6 +157,13 @@
         </div>
       </article>
     </div>
+
+    <button class="flow__arrow flow__arrow--prev" id="flowPrev" type="button" aria-label="上一部作品">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="flow__arrow flow__arrow--next" id="flowNext" type="button" aria-label="下一部作品">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
 
     <div class="flow__dots" id="flowDots">
       <button type="button" data-go="0" aria-label="第 1 部：《我在故宫修BUG》"></button>
@@ -478,11 +485,11 @@
   </div>
 </div>
 
-<script src="assets/js/main.js?v=20261201w"></script>
-  <script src="assets/js/cursor.js?v=20261201w" defer></script>
-  <script src="assets/js/crosshair.js?v=20261201w" defer></script>
-  <script src="assets/js/gooey-nav.js?v=20261201w" defer></script>
-  <script src="assets/js/hero-video.js?v=20261201w" defer></script>
-  <script src="assets/js/video-flow.js?v=20261201w" defer></script>
+<script src="assets/js/main.js?v=20261202b"></script>
+  <script src="assets/js/cursor.js?v=20261202b" defer></script>
+  <script src="assets/js/crosshair.js?v=20261202b" defer></script>
+  <script src="assets/js/gooey-nav.js?v=20261202b" defer></script>
+  <script src="assets/js/hero-video.js?v=20261202b" defer></script>
+  <script src="assets/js/video-flow.js?v=20261202b" defer></script>
 </body>
 </html>
