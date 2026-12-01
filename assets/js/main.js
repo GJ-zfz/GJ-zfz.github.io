@@ -694,7 +694,7 @@ modalContent.addEventListener("click", (e) => {
   const c2d = canvas.getContext("2d");
   if (!c2d) return;
 
-  const STEP = 1.2;          // 采样步长（px），越小粒子越密
+  const STEP = 2;            // 采样步长（px），越小粒子越密
   const SIZE = 2.5;          // 粒子直径
   const SCATTER = 190;       // 入场散开距离
   const DURATION = 1500;     // 汇聚时长
@@ -705,7 +705,7 @@ modalContent.addEventListener("click", (e) => {
   const HEAT_RANGE = 20;     // 偏离多远完全变白
   const DEADZONE = 3;
   const TONES = 14;
-  const MAX_PARTS = 18000;
+  const MAX_PARTS = 12000;
   const TAU = Math.PI * 2;
 
   let parts = [];
@@ -719,7 +719,6 @@ modalContent.addEventListener("click", (e) => {
   const ptr = { active: false, x: 0, y: 0, sx: 0, sy: 0, primed: false };
 
   const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-  const frac = (v) => v - Math.floor(v);
 
   const readGradient = (el) => {
     let bg = "";
@@ -841,10 +840,13 @@ modalContent.addEventListener("click", (e) => {
     if (!total) return;
     const stride = Math.max(1, Math.ceil(total / MAX_PARTS));
 
-    /* 滚动形变目标：球面点云 */
+    /* 滚动形变目标：球面点云（黄金角螺旋均匀分布，密度处处一致，
+       不会出现边缘一圈“壳层”那种蜂窝感） */
     const ballCX = offX + TW / 2;
     const ballCY = offY + TH / 2;
     const ballR = Math.max(120, Math.min(W * 0.28, 168, TH * 1.05));
+    const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+    const cnt = Math.ceil(total / stride);
 
     const next = [];
     for (let i = 0; i < total; i += stride) {
@@ -856,14 +858,11 @@ modalContent.addEventListener("click", (e) => {
       const ang = seed * TAU;
       const dist = SCATTER * (0.35 + depth * 0.75);
 
-      /* 球面均匀随机分布：不用黄金角螺旋 —— 粒子索引与文字扫描顺序连续，
-         螺旋排布投影后会显出一圈圈“指纹纹”，旋转时还会闪 */
-      const h1 = frac(Math.sin(i * 12.9898) * 43758.5453);
-      const h2 = frac(Math.sin(i * 78.233) * 12345.6789);
-      const yy = 2 * h1 - 1;
+      const j = i / stride;
+      const yy = 1 - (2 * (j + 0.5)) / cnt;
       const ring = Math.sqrt(Math.max(0, 1 - yy * yy));
-      const th = h2 * TAU;
-      const jitter = 0.9 + seed * 0.2;
+      const th = GOLDEN * j;
+      const jitter = 0.92 + seed * 0.16;
 
       next.push({
         tx: tx, ty: ty,
@@ -930,22 +929,20 @@ modalContent.addEventListener("click", (e) => {
     const chase = 1 - Math.pow(0.8, frames);
     const tSec = now * 0.001;
 
-    /* 形变进度跟随滚动（带一点弹性，避免滚轮一格一格跳）。
-       追得比原来快一档：滚轮停下时粒子要尽快落位，不能在半路慢慢飘。 */
+    /* 形变进度跟随滚动（带一点弹性，避免滚轮一格一格跳） */
     if (Math.abs(morphK - morphTarget) > 0.0008) {
-      morphK += (morphTarget - morphK) * Math.min(1, chase * 1.55);
+      morphK += (morphTarget - morphK) * Math.min(1, chase * 1.2);
       if (Math.abs(morphK - morphTarget) < 0.002) morphK = morphTarget;
     } else {
       morphK = morphTarget;
     }
     const morphing = morphK > 0.002;
-    const spin = tSec * 0.42 + morphK * 1.2;
+    const spin = tSec * 0.5 + morphK * 1.4;
     const cosS = Math.cos(spin), sinS = Math.sin(spin);
     const bcx = ballCenter.x;
-    /* 球心按 0.88 的比例补偿滚动：球几乎钉在视口里慢慢自转，
-       而不是跟着页面上移被导航栏切掉半颗 */
-    const bcy = Math.min(ballCenter.y + morphScroll * 0.88, H - ballCenter.r * 1.04);
-    const perspDen = ballCenter.r * 2.45;   /* 透视更足：前后尺度差拉开，球才不塌成圆盘 */
+    /* 球心跟着补偿一部分滚动量：让球在视口里停留久一点，而不是立刻被顶出去 */
+    const bcy = Math.min(ballCenter.y + morphScroll * 0.45, H - ballCenter.r * 0.6);
+    const perspDen = ballCenter.r * 3;
 
     if (ptr.active) {
       if (!ptr.primed) { ptr.sx = ptr.x; ptr.sy = ptr.y; ptr.primed = true; }
@@ -1002,31 +999,26 @@ modalContent.addEventListener("click", (e) => {
         }
       }
 
-      /* 滚动的后半段：粒子飞向球面目标点，各自带一点延迟。
-         延迟窗口压到 0.72 收满 —— 球要尽早成形，不能让一半粒子还在半路上飘 */
+      /* 滚动的后半段：粒子飞向球面目标点，各自带一点延迟 */
       let pers = 1;
-      let depthK = 0.5;
       if (morphing) {
-        const kk = Math.min(1, Math.max(0, (morphK - p.mDelay * 0.5) / 0.55));
+        const kk = Math.min(1, Math.max(0, (morphK - p.mDelay) / (1 - p.mDelay)));
         if (kk > 0) {
           const e = 1 - Math.pow(1 - kk, 3);
           const rx = p.mx * cosS - p.mz * sinS;
           const rz = p.mx * sinS + p.mz * cosS;
           pers = 1 / (1 - rz / perspDen);
-          /* 0 = 球面正对镜头，1 = 球背面 */
-          depthK = 0.5 + rz / (2 * ballCenter.r);
           bx += (bcx + rx * pers - bx) * e;
           by += (bcy + p.my * pers - by) * e;
         }
       }
 
-      const _dx = bx - p.tx, _dy = by - p.ty;
-      const off2 = Math.sqrt(_dx * _dx + _dy * _dy);
+      const off2 = Math.hypot(bx - p.tx, by - p.ty);
       let tone = 0;
       if (morphing) {
-        /* 球的体积感：正面的点亮、背面的点沉下去（浅色底上白点会消失，
-           所以这里往深色走，而不是像指针推开那样往白走） */
-        tone = Math.round(Math.min(1, Math.max(0, depthK)) * (TONES - 1) * 0.9);
+        /* 球的体积感：靠近相机的点深、背面的点淡，才不会糊成一坨黑点 */
+        const near = Math.min(1, Math.max(0, (pers - 0.8) / 0.6));
+        tone = Math.round((1 - near) * (TONES - 1) * 0.82);
       } else if (off2 > DEADZONE) {
         tone = Math.min(TONES - 1, Math.round(((off2 - DEADZONE) / HEAT_RANGE) * (TONES - 1)));
       }
@@ -1044,9 +1036,8 @@ modalContent.addEventListener("click", (e) => {
     if (gathering && now - startAt > DURATION + STAGGER + 80) gathering = false;
     if (bursting && settle) bursting = false;
 
-    /* 淡出与形变解耦：先让球完整成形并停一会儿，滚到 hero 下半段再整体收掉，
-       避免球还没成形就已经半透明、看起来像一团散沙 */
-    const fade = 1 - Math.min(1, Math.max(0, (morphScroll - H * 0.44) / (H * 0.18)));
+    /* 球体快成形时整体淡出，交给下面的板块（提前收，避免压到统计条） */
+    const fade = morphK <= 0.58 ? 1 : Math.max(0, 1 - (morphK - 0.58) / 0.26);
     const fadeDelta = Math.abs(fade - lastFade);
     if (fadeDelta > 0.004) {
       canvas.style.opacity = String(fade);
@@ -1055,6 +1046,7 @@ modalContent.addEventListener("click", (e) => {
 
     c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
     c2d.clearRect(0, 0, W, H);
+    const rad = SIZE / 2;
 
     buckets.forEach((arr, key) => {
       const tone = (key >> 18) & 63;
@@ -1062,22 +1054,11 @@ modalContent.addEventListener("click", (e) => {
       const qg = (key >> 6) & 63;
       const qb = key & 63;
       const k = tone / (TONES - 1);
-      let r, g, b;
-      if (morphing) {
-        /* 球形态：近亮远深，做出厚度，浅色底上不会糊成一片白雾 */
-        const s = 1 - 0.66 * k;
-        r = Math.round(qr * 4 * s);
-        g = Math.round(qg * 4 * s);
-        b = Math.round(qb * 4 * s);
-      } else {
-        r = Math.round((qr << 2) + (255 - (qr << 2)) * k);
-        g = Math.round((qg << 2) + (255 - (qg << 2)) * k);
-        b = Math.round((qb << 2) + (255 - (qb << 2)) * k);
-      }
+      const r = Math.round((qr << 2) + (255 - (qr << 2)) * k);
+      const g = Math.round((qg << 2) + (255 - (qg << 2)) * k);
+      const b = Math.round((qb << 2) + (255 - (qb << 2)) * k);
       c2d.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
-      /* 球形态下近处的点给大一档，体积感更明确 */
-      const rad = morphing ? (SIZE / 2) * (1.75 - 0.62 * k) : SIZE / 2;
-      if (tone > TONES * 0.78 && !morphing) {
+      if (tone > TONES * 0.78) {
         c2d.shadowColor = "rgba(255,255,255,.8)";
         c2d.shadowBlur = 4;
       } else {
@@ -1094,38 +1075,23 @@ modalContent.addEventListener("click", (e) => {
     c2d.shadowBlur = 0;
     c2d.shadowColor = "transparent";
 
-    /* 只在“真的在动”时续帧：粒子落位、指针离开、球定格之后立刻停，
-       否则一万多个点每帧空转，滚动时帧率全被吃掉。
-       正在淡入淡出的那一段也要继续跑，不然球会一格一格地跳暗。 */
-    if (gathering || bursting || ptr.active || fadeDelta > 0.004 || morphK !== morphTarget) raf = requestAnimationFrame(frame);
+    /* 球体成形期间要一直转，不能因为“已达目标进度”就停帧 */
+    const spinning = morphK > 0.15 && lastFade > 0.02;
+    if (gathering || bursting || ptr.active || DRIFT > 0 || morphK !== morphTarget || spinning) raf = requestAnimationFrame(frame);
   }
 
-  /* 滚动进度 → 形变进度：滚过 0.3 屏粒子聚成球，再往下滚就让球淡出。
+  /* 滚动进度 → 形变进度：滚过半屏粒子聚成球，再继续滚就淡出。
      窄屏（≤1024，hero 已变单列）不做形变：球会变成挂在顶边的半颗，
      那里只让粒子标题随页面自然滚出即可。 */
-  let morphIdle = 0;
-  const applyMorph = () => {
-    /* 文字先退场，给球留出干净的区域 */
-    hero.classList.toggle("is-morphing", morphTarget > 0.34);
-    wake();
-  };
-  /* 滚轮停下后若停在半路，补到更近的一端：要么完整文字、要么完整球，
-     不再留一团“散沙”定格在屏幕中间 */
-  const settleMorph = () => {
-    if (morphTarget > 0.06 && morphTarget < 0.94) {
-      morphTarget = morphTarget >= 0.5 ? 1 : 0;
-      applyMorph();
-    }
-  };
   const onScrollMorph = () => {
     const vh = window.innerHeight || 800;
     morphScroll = window.scrollY;
     const wide = window.innerWidth > 1024;
-    const raw = wide ? (morphScroll - vh * 0.015) / (vh * 0.3) : 0;
+    const raw = wide ? morphScroll / (vh * 0.62) : 0;
     morphTarget = Math.min(1, Math.max(0, raw));
-    applyMorph();
-    clearTimeout(morphIdle);
-    morphIdle = setTimeout(settleMorph, 220);
+    /* 文字先退场，给球留出干净的区域 */
+    hero.classList.toggle("is-morphing", morphTarget > 0.34);
+    wake();
   };
   window.addEventListener("scroll", onScrollMorph, { passive: true });
   window.addEventListener("resize", onScrollMorph, { passive: true });
