@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>张福镇 · 个人作品集</title>
 <meta name="description" content="张福镇的个人作品集：新闻摄影、深度报道、数据新闻、新媒体运营、AIGC 短片与广播广告。" />
-<link rel="stylesheet" href="assets/css/style.css?v=20261201n" />
-<link rel="stylesheet" href="assets/css/gooey-nav.css?v=20261201n" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261201w" />
+<link rel="stylesheet" href="assets/css/gooey-nav.css?v=20261201w" />
 </head>
 <body>
 
@@ -123,46 +123,46 @@
     <p class="section__sub">短片创作 · AIGC 角色资产 — 从主题到成片。</p>
   </div>
 
-  <div class="grid grid--video">
-    <article class="card card--work" data-work="yushu" style="--c1:#F2913D;--c2:#E8434F">
-      <div class="card__thumb">
-        <img src="assets/img/poster-yushu.jpg" alt="AIGC 短片《玉树赛马》画面" loading="lazy" />
-        <span class="card__award">一等奖</span>
-        <span class="card__play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-      </div>
-      <div class="card__body">
-        <p class="card__tag">AIGC 短片 · 1′12″</p>
-        <h3>《玉树赛马》</h3>
-        <p>以玉树康巴人赛马为题材的 AIGC 短片，2026 年「国青杯」艺术设计一等奖。</p>
-        <span class="card__meta">查看详情 →</span>
-      </div>
-    </article>
+  <!-- 视频作品：三张一组的焦点轮播，中心卡抬起、两侧后退 -->
+  <div class="flow" id="videoFlow">
+    <div class="flow__stage" id="flowStage" tabindex="0" aria-label="视频作品轮播，可拖动或按左右方向键切换">
+      <article class="flow__card card--work" data-work="bug" style="--c1:#2AB8A6;--c2:#38D6A8" aria-label="《我在故宫修BUG》，查看详情">
+        <img class="flow__img" src="assets/img/card-bug.jpg" alt="AIGC 短片《我在故宫修BUG》画面" loading="lazy" />
+        <span class="flow__dur">2′58″</span>
+        <span class="flow__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+        <div class="flow__cap">
+          <h3>《我在故宫修BUG》</h3>
+          <p>AIGC 短片 · 故宫修复题材</p>
+        </div>
+      </article>
 
-    <article class="card card--work" data-work="bug" style="--c1:#2AB8A6;--c2:#38D6A8">
-      <div class="card__thumb">
-        <img src="assets/img/poster-bug.jpg" alt="AIGC 短片《我在故宫修BUG》画面" loading="lazy" />
-        <span class="card__play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-      </div>
-      <div class="card__body">
-        <p class="card__tag">AIGC 短片 · 2′58″</p>
-        <h3>《我在故宫修BUG》</h3>
-        <p>以故宫文物修复为背景，师傅与学徒的一场对手戏。</p>
-        <span class="card__meta">播放影片 →</span>
-      </div>
-    </article>
+      <article class="flow__card card--work" data-work="yushu" style="--c1:#F2913D;--c2:#E8434F" aria-label="《玉树赛马》，查看详情">
+        <img class="flow__img" src="assets/img/card-yushu.jpg" alt="AIGC 短片《玉树赛马》画面" loading="lazy" />
+        <span class="flow__award">一等奖</span>
+        <span class="flow__dur">1′12″</span>
+        <span class="flow__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+        <div class="flow__cap">
+          <h3>《玉树赛马》</h3>
+          <p>AIGC 短片 · 2026「国青杯」一等奖</p>
+        </div>
+      </article>
 
-    <article class="card card--work" data-work="ruchang" style="--c1:#5B7CFA;--c2:#8E5BFA">
-      <div class="card__thumb">
-        <img src="assets/img/poster-ruchang.jpg" alt="微电影《入场》剧照" loading="lazy" />
-        <span class="card__play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-      </div>
-      <div class="card__body">
-        <p class="card__tag">微电影 · 5′57″</p>
-        <h3>《入场》</h3>
-        <p>戒烟主题公益微电影。吸烟有害健康，不要让烟定义了你。</p>
-        <span class="card__meta">播放影片 →</span>
-      </div>
-    </article>
+      <article class="flow__card card--work" data-work="ruchang" style="--c1:#5B7CFA;--c2:#8E5BFA" aria-label="《入场》，查看详情">
+        <img class="flow__img" src="assets/img/card-ruchang.jpg" alt="微电影《入场》剧照" loading="lazy" />
+        <span class="flow__dur">5′57″</span>
+        <span class="flow__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+        <div class="flow__cap">
+          <h3>《入场》</h3>
+          <p>公益微电影 · 戒烟主题</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="flow__dots" id="flowDots">
+      <button type="button" data-go="0" aria-label="第 1 部：《我在故宫修BUG》"></button>
+      <button type="button" data-go="1" aria-label="第 2 部：《玉树赛马》"></button>
+      <button type="button" data-go="2" aria-label="第 3 部：《入场》"></button>
+    </div>
   </div>
 
   <div class="subsection">
@@ -478,10 +478,11 @@
   </div>
 </div>
 
-<script src="assets/js/main.js?v=20261201n"></script>
-  <script src="assets/js/cursor.js?v=20261201n" defer></script>
-  <script src="assets/js/crosshair.js?v=20261201n" defer></script>
-  <script src="assets/js/gooey-nav.js?v=20261201n" defer></script>
-  <script src="assets/js/hero-video.js?v=20261201n" defer></script>
+<script src="assets/js/main.js?v=20261201w"></script>
+  <script src="assets/js/cursor.js?v=20261201w" defer></script>
+  <script src="assets/js/crosshair.js?v=20261201w" defer></script>
+  <script src="assets/js/gooey-nav.js?v=20261201w" defer></script>
+  <script src="assets/js/hero-video.js?v=20261201w" defer></script>
+  <script src="assets/js/video-flow.js?v=20261201w" defer></script>
 </body>
 </html>

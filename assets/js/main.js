@@ -294,7 +294,7 @@ const io = new IntersectionObserver(
   },
   { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
 );
-$$(".section__head, .card, .feature, .about__side, .about__body .block, .stats, .subsection__head, .contact h2, .contact__links").forEach(
+$$(".section__head, .card, .flow, .feature, .about__side, .about__body .block, .stats, .subsection__head, .contact h2, .contact__links").forEach(
   (el, i) => {
     el.classList.add("reveal");
     el.style.transitionDelay = Math.min(i % 6, 5) * 60 + "ms";
