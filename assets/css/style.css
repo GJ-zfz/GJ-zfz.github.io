@@ -29,8 +29,8 @@
   --r-md:18px;
   --r-sm:12px;
   --maxw:1180px;
-  /* 板块之间的纵向净间距（10cm ≈ 378px @96dpi） */
-  --sec-gap:10cm;
+  /* 板块之间的纵向净间距：紧凑节奏，参考 studio 型站点（约 1.5cm） */
+  --sec-gap:56px;
 
   /* 自定义光标：CSS 静态兜底（cursor.js 动画层生效时会隐藏系统光标） */
   --cur-arrow:url("../cursors/aqua-arrow-32.png") 2 3;
@@ -317,12 +317,12 @@ p{margin:0}
 .stat span{font-size:12.5px;color:var(--muted);font-weight:600}
 
 /* ---------------- 通用 section ---------------- */
-/* 每个板块都是独立的一段：上下留 --sec-gap（10cm）的净空白，
-   tint 色带只包住自身内容，不再与相邻板块黏连 */
+/* 每个板块都是独立的一段：上下留 --sec-gap 的净空白，
+   tint 色带只包住自身内容，块与块之间靠色带边界 + 小间距分开 */
 .section{
   position:relative;
   max-width:var(--maxw);margin:var(--sec-gap) auto 0;
-  padding:64px 28px;
+  padding:48px 28px;
   scroll-margin-top:80px;
 }
 .section--tint::before{
@@ -781,7 +781,7 @@ body.no-scroll{overflow:hidden}
 
 /* ---------------- 响应式 ---------------- */
 @media (max-width:1024px){
-  :root{--sec-gap:6cm}
+  :root{--sec-gap:48px}
   .hero__inner{grid-template-columns:1fr;gap:8px;min-height:0}
   .hero__visual{min-height:400px;margin-top:20px}
   .stats{grid-template-columns:repeat(2,1fr);margin-top:44px}
@@ -799,7 +799,7 @@ body.no-scroll{overflow:hidden}
   .about__info{grid-column:2}
 }
 @media (max-width:760px){
-  :root{--sec-gap:88px}
+  :root{--sec-gap:40px}
   .nav{padding:14px 18px}
   .nav__links{display:none}
   .nav__burger{display:flex;flex-direction:column;gap:4px;margin-left:auto;background:none;border:0;padding:8px;cursor:var(--cur-hand),pointer}
