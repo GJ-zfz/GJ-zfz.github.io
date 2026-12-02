@@ -487,20 +487,21 @@ p{margin:0}
 .section--wash{isolation:isolate;padding-top:74px;padding-bottom:78px}
 .section--wash .section__bg{background:#F5F2FF}
 /* 画面左右是「深紫 / 米白」两块，翻镜像把浅色挪到左边文字区 */
-/* 原片是「一颗大毛球」，直接铺满会糊成一片绒毛；大半径模糊后当作彩色云团用 */
+/* 原片是「一颗大毛球」，保留轮廓和开合的动作，只做轻度柔化 */
 .section--wash .section__bg-el{
-  transform:scale(-1.1,1.1);
-  filter:blur(26px) saturate(1.14) brightness(1.02);
+  transform:scale(-1.06,1.06);
+  filter:blur(9px) saturate(1.08) brightness(1.01);
 }
+/* 白纱只压在文字那一块（左侧 + 上下边缘），画面中段留清，视频透得出来 */
 .section--wash .section__bg-veil{
   background:
     linear-gradient(180deg,
-      rgba(250,248,255,.76) 0%,
-      rgba(250,248,255,.38) 14%,
-      rgba(250,248,255,.30) 50%,
-      rgba(250,248,255,.52) 82%,
-      rgba(250,248,255,.86) 100%),
-    radial-gradient(60% 56% at 4% 14%,rgba(252,251,255,.82),rgba(252,251,255,0) 76%);
+      rgba(250,248,255,.58) 0%,
+      rgba(250,248,255,.24) 15%,
+      rgba(250,248,255,.16) 52%,
+      rgba(250,248,255,.34) 84%,
+      rgba(250,248,255,.72) 100%),
+    radial-gradient(50% 46% at 2% 10%,rgba(252,251,255,.62),rgba(252,251,255,0) 74%);
 }
 /* 隐去色彩后正文的灰字会发虚，这一块把描述文字压深一档 */
 .section--wash .section__sub,.section--wash .subsection__head p{color:#443E5E}
@@ -508,8 +509,45 @@ p{margin:0}
 /* 白卡压在淡彩上：阴影收一点，别糊成一片 */
 .section--wash .card,.section--wash .feature{box-shadow:0 20px 44px -30px rgba(58,44,120,.42)}
 
+/* ---------------- 广告作品：花海 / 晚霞背景 ---------------- */
+/* 这一段视频本身是浅粉天空 + 花海，亮且柔，所以不压暗也不模糊：
+   只上一层很薄的白纱把画面拉到「纸」的感觉，文字继续用深色，白卡靠阴影立起来 */
+.section--bloom{isolation:isolate;padding-top:74px;padding-bottom:78px}
+.section--bloom .section__bg{background:#FBF1F3}
+.section--bloom .section__bg-el{
+  object-position:50% 34%;
+  filter:saturate(.94) brightness(1.02) contrast(1.01);
+}
+.section--bloom .section__bg-veil{
+  background:
+    linear-gradient(180deg,
+      rgba(255,250,252,.70) 0%,
+      rgba(255,250,252,.30) 16%,
+      rgba(255,250,252,.20) 52%,
+      rgba(255,250,252,.42) 84%,
+      rgba(255,252,253,.86) 100%),
+    radial-gradient(52% 48% at 6% 12%,rgba(255,252,253,.66),rgba(255,252,253,0) 74%);
+}
+/* 深色文字在这层浅粉上本来就够读，投影只给个薄薄的落影 */
+.section--bloom .section__num{color:#B0364F}
+.section--bloom .section__head h2{text-shadow:0 1px 14px rgba(255,250,252,.9)}
+.section--bloom .section__sub,.section--bloom .subsection__head p{color:#4A3340}
+/* 白卡压在花海上：靠外阴影和暖色描边分界，别让卡和背景糊在一起 */
+.section--bloom .card{
+  box-shadow:0 24px 48px -28px rgba(120,54,74,.46),0 2px 10px -4px rgba(120,54,74,.18);
+  border-color:rgba(255,255,255,.85);
+}
+
 @media (max-width:760px){
   .section--cinema{padding-top:48px;padding-bottom:52px}
+  .section--bloom{padding-top:48px;padding-bottom:52px}
+  /* 手机板块很高，video 铺满会被放大到只剩一片色块；限高到首屏附近，
+     底部渐隐到纯色底，就能看见天空与花海 */
+  .section--bloom .section__bg-el{
+    height:620px;object-position:50% 42%;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 58%,rgba(0,0,0,0) 100%);
+    mask-image:linear-gradient(180deg,#000 0%,#000 58%,rgba(0,0,0,0) 100%);
+  }
   .section--wash{padding-top:48px;padding-bottom:52px}
   .section__bg{border-radius:20px}
   .section__bg-el{object-position:50% 50%;opacity:.9}

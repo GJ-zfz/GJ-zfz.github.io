@@ -13,13 +13,18 @@
     },
     {
       wrap: "mediaBg", el: "mediaBgEl",
-      src: "assets/video/media-bg.mp4?v=20261203e",
-      poster: "assets/video/media-bg.jpg?v=20261203e",
+      src: "assets/video/media-bg.mp4?v=20261203h",
+      poster: "assets/video/media-bg.jpg?v=20261203h",
     },
     {
       wrap: "newsBg", el: "newsBgEl",
       src: "assets/video/news-bg.mp4?v=20261203f",
       poster: "assets/video/news-bg.jpg?v=20261203f",
+    },
+    {
+      wrap: "adBg", el: "adBgEl",
+      src: "assets/video/ad-bg.mp4?v=20261203g",
+      poster: "assets/video/ad-bg.jpg?v=20261203g",
     },
   ];
 
