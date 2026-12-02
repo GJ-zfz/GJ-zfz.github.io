@@ -397,7 +397,6 @@ p{margin:0}
 
 /* Wobble 卡片：指针移过时整卡轻微摇摆 + 图片视差 + 跟手高光 */
 .grid--asset{perspective:1100px}
-.grid--news{perspective:1100px}
 .card--wobble{
   position:relative;
   transform-style:preserve-3d;
@@ -417,6 +416,24 @@ p{margin:0}
 }
 .card--wobble.is-wobbling .wobble__glow{opacity:1}
 .grid--news{grid-template-columns:repeat(3,1fr)}
+
+/* 扇形卡片（新闻作品）：加 .is-fan 时卡片脱离网格，位置与角度全交给
+   fan-cards.js 的弹簧，这里只负责把定位基准摆正。小屏不加这个类，
+   保持原来的三卡网格。 */
+.grid--news.is-fan{display:block;position:relative;perspective:none}
+.grid--news.is-fan .card--work{
+  position:absolute;left:50%;top:50%;
+  width:340px;margin:0;
+  transform-origin:50% 50%;
+  will-change:transform;
+}
+/* 位置每帧由 JS 写内联 transform，:hover 的位移不能再掺一脚 */
+.grid--news.is-fan .card--work:hover{transform:none}
+.grid--news.is-fan .card--work.is-dim{opacity:.5}
+.grid--news.is-fan .card--work.is-active{
+  box-shadow:0 40px 72px -34px rgba(60,40,140,.45);
+  border-color:rgba(107,76,240,.2);
+}
 .grid--ad{grid-template-columns:repeat(3,1fr)}
 
 .card{

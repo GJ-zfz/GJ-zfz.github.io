@@ -9,9 +9,9 @@
   var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (reduce || !fine) return;
 
-  // AIGC 角色展示（.grid--asset）与新闻作品（.grid--news）共用这套摇摆
+  // AIGC 角色展示（.grid--asset）用这套摇摆；新闻作品换成了扇形卡片，不再参与
   var cards = [];
-  var grids = document.querySelectorAll('.grid--asset, .grid--news');
+  var grids = document.querySelectorAll('.grid--asset');
   for (var g = 0; g < grids.length; g++) {
     var list = grids[g].querySelectorAll('.card--work');
     for (var n = 0; n < list.length; n++) cards.push(list[n]);

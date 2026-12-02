@@ -32,6 +32,7 @@
   var st = { x: 0, y: 0, tx: 0, ty: 0, inside: false, seen: false, presence: 0 };
   var box = { x: 0, y: 0, w: MINI, h: MINI };
   var targetEl = null;
+  var prevRect = null;
   var prevLocked = false;
   var raf = 0, last = 0;
 
@@ -101,8 +102,17 @@
 
     var locked = !!(st.inside && targetEl && targetEl.isConnected);
     var goal;
+    var rectMoved = false;
     if (locked) {
       var r = targetEl.getBoundingClientRect();
+      /* 卡片被 JS 以 transform 缩放/移动时没有 pointermove，框得自己跟上，
+         否则会停在变形前的位置，跟卡片对不上 */
+      if (prevRect &&
+          (Math.abs(r.left - prevRect.left) > 0.3 || Math.abs(r.top - prevRect.top) > 0.3 ||
+           Math.abs(r.width - prevRect.width) > 0.3 || Math.abs(r.height - prevRect.height) > 0.3)) {
+        rectMoved = true;
+      }
+      prevRect = { left: r.left, top: r.top, width: r.width, height: r.height };
       goal = { x: r.left - PAD, y: r.top - PAD, w: r.width + PAD * 2, h: r.height + PAD * 2 };
       if (!prevLocked) {
         /* 从指针处的小框张开，而不是从上一个目标飞过来 */
@@ -112,6 +122,7 @@
         box.h = MINI;
       }
     } else {
+      prevRect = null;
       goal = { x: st.x - MINI / 2, y: st.y - MINI / 2, w: MINI, h: MINI };
     }
     prevLocked = locked;
@@ -131,6 +142,7 @@
       Math.abs(st.tx - st.x) > 0.05 || Math.abs(st.ty - st.y) > 0.05 ||
       Math.abs(goal.x - box.x) + Math.abs(goal.y - box.y) +
       Math.abs(goal.w - box.w) + Math.abs(goal.h - box.h) > 0.1 ||
+      rectMoved ||
       st.presence !== want;
     if (settling) raf = requestAnimationFrame(tick);
   }
@@ -140,6 +152,9 @@
     last = performance.now();
     raf = requestAnimationFrame(tick);
   }
+
+  /* 给其他脚本用：卡片被 transform 改动时踢一下，让锁框重新量一次 */
+  window.__crosshairKick = kick;
 
   function enter() {
     if (!st.seen) {
