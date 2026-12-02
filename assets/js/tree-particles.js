@@ -10,12 +10,14 @@
 
   var treeCanvas = document.getElementById('treeCanvas');
   var rippleCanvas = document.getElementById('rippleCanvas');
-  var SRC = 'assets/img/tree-particles.webp';
+  var SRC = 'assets/img/tree-particles.webp?v=20261202g';
   var MAX_PARTS = 62000;
   var MAX_PARTS_M = 20000;
 
   /* ---------- 树在舞台中的位置（与预览稿一致） ---------- */
   var TREE = { left: 0.096, top: 0.1208, width: 0.83, ratio: 619 / 1100 };
+
+  var guardTimer = 0, probe = true;
 
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var isSmall = window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
@@ -218,12 +220,20 @@
   /* ---------- 从图里采样粒子 ---------- */
   function buildParticles(dpr) {
     var img = new Image();
-    img.decoding = 'async';
-    img.src = SRC;
+    var settled = false;
 
-    img.decode ? img.decode().catch(function () {}) : null;
+    // 兜底：8 秒内既没出粒子也没报错，就直接显示静态树，绝不留白
+    guardTimer = setTimeout(function () {
+      if (!settled && !stage.classList.contains('is-particles')) {
+        stage.classList.add('has-fallback');
+      }
+    }, 8000);
 
     img.onload = function () {
+      if (settled) return;
+      settled = true;
+      clearTimeout(guardTimer);
+      try {
       var w = img.naturalWidth, h = img.naturalHeight;
       var off = document.createElement('canvas');
       off.width = w; off.height = h;
@@ -317,11 +327,22 @@
 
       stage.classList.add('is-particles');
       start();
+      } catch (e) {
+        console.warn('particles build failed', e);
+        stage.classList.add('has-fallback');
+      }
     };
 
     img.onerror = function () {
+      if (settled) return;
+      settled = true;
+      clearTimeout(guardTimer);
       stage.classList.add('has-fallback');
     };
+
+    img.decoding = 'async';
+    img.src = SRC;
+    if (img.decode) img.decode().catch(function () {});
   }
 
   /* ---------- 渲染循环 ---------- */
@@ -363,6 +384,20 @@
     gl.drawArrays(gl.POINTS, 0, count);
     gl.uniform1f(loc.uGlow, 0.0);
     gl.drawArrays(gl.POINTS, 0, count);
+
+    // 首帧自检：这一帧如果什么都没画出来，说明这台机器上 WebGL 实际不可用
+    if (probe) {
+      probe = false;
+      try {
+        var bw = gl.drawingBufferWidth, bh = gl.drawingBufferHeight;
+        var px = new Uint8Array(48 * 48 * 4);
+        gl.readPixels(Math.max(0, (bw >> 1) - 24), Math.max(0, Math.round(bh * 0.42) - 24),
+                      48, 48, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        var sum = 0;
+        for (var q = 3; q < px.length; q += 4) sum += px[q];
+        if (sum < 30) stage.classList.add('has-fallback');
+      } catch (e) { /* 读不到就当正常 */ }
+    }
 
     drawRipple(now);
   }
@@ -415,7 +450,7 @@
     return;
   }
 
-  if (isSmall) return;   // 窄屏走静态图，省电也稳
+  if (isSmall) { stage.classList.add('has-fallback'); return; }   // 窄屏走静态图
 
   if (!initGL()) {
     stage.classList.add('has-fallback');

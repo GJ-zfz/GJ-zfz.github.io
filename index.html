@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>张福镇 · 个人作品集</title>
 <meta name="description" content="张福镇的个人作品集：新闻摄影、深度报道、数据新闻、新媒体运营、AIGC 短片与广播广告。" />
-<link rel="stylesheet" href="assets/css/style.css?v=20261202f" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261202g" />
 <link rel="stylesheet" href="assets/css/gooey-nav.css?v=20261202d" />
 </head>
 <body>
@@ -269,7 +269,10 @@
     <span class="news-stage__glow" aria-hidden="true"></span>
     <canvas class="news-stage__ripple" id="rippleCanvas" aria-hidden="true"></canvas>
     <canvas class="news-stage__tree" id="treeCanvas" aria-hidden="true"></canvas>
-    <img class="news-stage__fallback" src="assets/img/tree-particles.webp" alt="" aria-hidden="true" loading="lazy" />
+    <picture class="news-stage__fallback" aria-hidden="true">
+      <source srcset="assets/img/tree-particles.webp?v=20261202g" type="image/webp" />
+      <img src="assets/img/tree-particles.png?v=20261202g" alt="" width="1100" height="619" />
+    </picture>
 
     <article class="card card--work ns-card ns-card--a" data-work="datang" style="--c1:#E8434F;--c2:#F2913D">
       <div class="card__thumb">
@@ -496,6 +499,6 @@
   <script src="assets/js/gooey-nav.js?v=20261202d" defer></script>
   <script src="assets/js/hero-video.js?v=20261202d" defer></script>
   <script src="assets/js/video-flow.js?v=20261202d" defer></script>
-  <script src="assets/js/tree-particles.js?v=20261202f" defer></script>
+  <script src="assets/js/tree-particles.js?v=20261202g" defer></script>
 </body>
 </html>

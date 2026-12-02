@@ -495,10 +495,19 @@ p{margin:0}
 
 .news-stage__fallback{
   position:absolute;left:9.6%;top:12.08%;width:83%;height:auto;
-  z-index:2;display:none;pointer-events:none;
+  z-index:2;margin:0;pointer-events:none;
+  opacity:0;transition:opacity .45s ease;
   filter:drop-shadow(0 24px 44px rgba(107,76,240,.16));
+  /* 四边羽化：静态树图不会露出生硬的矩形边界 */
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 3.2%,#000 96.8%,transparent 100%),
+                     linear-gradient(to bottom,transparent 0,#000 2.6%,#000 97.4%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent 0,#000 3.2%,#000 96.8%,transparent 100%),
+             linear-gradient(to bottom,transparent 0,#000 2.6%,#000 97.4%,transparent 100%);
+  mask-composite:intersect;
 }
-.news-stage.has-fallback .news-stage__fallback{display:block}
+.news-stage__fallback img{display:block;width:100%;height:auto}
+.news-stage.has-fallback .news-stage__fallback{opacity:1}
 
 /* 浮卡：300×258 的等大卡片，落在左上 / 左下 / 右中 */
 .ns-card{
@@ -545,7 +554,7 @@ p{margin:0}
     padding:20px 18px 24px;
   }
   .news-stage__ripple,.news-stage__tree,.news-stage__glow{display:none}
-  .news-stage__fallback{display:block!important;position:relative;left:0;top:0;width:92%;margin:0 auto 4px}
+  .news-stage__fallback{opacity:1!important;position:relative;left:0;top:0;width:92%;margin:0 auto 4px}
   .ns-card{
     position:static;width:100%;aspect-ratio:auto;
     flex-direction:row;align-items:stretch;
