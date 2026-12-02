@@ -460,8 +460,36 @@ p{margin:0}
 .section--cinema .flow__dots button{background:rgba(255,255,255,.30)}
 .section--cinema .flow__dots button:hover{background:rgba(255,255,255,.5)}
 .section--cinema .flow__dots button.is-on{background:linear-gradient(90deg,#B9A6FF,#FF9AB4)}
+
+/* ---------------- 新媒体运营：浅色水洗背景 ---------------- */
+/* 同一套色带结构，但视频压成淡彩、文字仍是深色：和上面的暗色板块形成一暗一亮的呼吸 */
+.section--wash{isolation:isolate;padding-top:74px;padding-bottom:78px}
+.section--wash .section__bg{background:#F5F2FF}
+/* 画面左右是「深紫 / 米白」两块，翻镜像把浅色挪到左边文字区 */
+/* 原片是「一颗大毛球」，直接铺满会糊成一片绒毛；大半径模糊后当作彩色云团用 */
+.section--wash .section__bg-el{
+  transform:scale(-1.1,1.1);
+  filter:blur(26px) saturate(1.14) brightness(1.02);
+}
+.section--wash .section__bg-veil{
+  background:
+    linear-gradient(180deg,
+      rgba(250,248,255,.76) 0%,
+      rgba(250,248,255,.38) 14%,
+      rgba(250,248,255,.30) 50%,
+      rgba(250,248,255,.52) 82%,
+      rgba(250,248,255,.86) 100%),
+    radial-gradient(60% 56% at 4% 14%,rgba(252,251,255,.82),rgba(252,251,255,0) 76%);
+}
+/* 隐去色彩后正文的灰字会发虚，这一块把描述文字压深一档 */
+.section--wash .section__sub,.section--wash .subsection__head p{color:#443E5E}
+
+/* 白卡压在淡彩上：阴影收一点，别糊成一片 */
+.section--wash .card,.section--wash .feature{box-shadow:0 20px 44px -30px rgba(58,44,120,.42)}
+
 @media (max-width:760px){
   .section--cinema{padding-top:48px;padding-bottom:52px}
+  .section--wash{padding-top:48px;padding-bottom:52px}
   .section__bg{border-radius:20px}
   .section__bg-el{object-position:50% 50%;opacity:.9}
 }
