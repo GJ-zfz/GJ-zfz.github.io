@@ -950,9 +950,23 @@ body.no-scroll{overflow:hidden}
   overflow:visible;
   transform-style:preserve-3d;
   will-change:transform;
-  transition:box-shadow .35s,border-color .35s;
+  transition:box-shadow .35s,border-color .35s,opacity .42s ease;
 }
 .card--3d.is-tilting{z-index:2}
+
+/* 焦点卡（Focus Cards）：指针压住同组某一张时，其余卡虚化后退。
+   blur 挂在内层 img 上、由 .card__thumb 的 overflow:hidden 负责裁边，
+   同时把 img 略微放大，免得模糊带采到卡外像素、四周泛出一圈白边。 */
+.grid--ad.is-focusing .card--work.is-out{opacity:.46}
+.grid--ad.is-focusing .card--work.is-out .card__thumb img{
+  filter:blur(6px) saturate(.7);
+  transform:scale(1.1);
+  transition:filter .42s ease,transform .42s ease;
+}
+/* 徽章和播放键浮在模糊层之上，一起淡下去才不会像"贴上去的" */
+.grid--ad.is-focusing .card--work.is-out .card__play,
+.grid--ad.is-focusing .card--work.is-out .card__award{opacity:.4}
+.card__play,.card__award{transition:transform .3s,background .3s,opacity .42s ease}
 .card--3d:hover{transform:none}
 .card--3d .card__thumb{
   border-radius:calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0;

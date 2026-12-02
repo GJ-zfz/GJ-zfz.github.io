@@ -43,6 +43,8 @@
 
     return {
       el: card,
+      // 焦点卡只在广告板块启用：指针压住一张时，同组其余卡虚化后退
+      focusRoot: card.closest('.grid--ad'),
       t: { rx: 0, ry: 0, tx: 0, ty: 0, s: 1 },
       c: { rx: 0, ry: 0, tx: 0, ty: 0, s: 1 },
       v: { rx: 0, ry: 0, tx: 0, ty: 0, s: 0 },
@@ -56,7 +58,7 @@
   function prep(card) {
     if (card.dataset.tiltReady === '1') return;
     card.dataset.tiltReady = '1';
-    card.style.transition = 'box-shadow .35s, border-color .35s';
+    card.style.transition = 'box-shadow .35s, border-color .35s, opacity .42s ease';
     card.style.transitionDelay = '0s';
   }
 
@@ -108,6 +110,28 @@
     raf = requestAnimationFrame(step);
   }
 
+  /* ---------- 焦点卡（Focus Cards） ----------
+     指针压住同组某一张时，其余卡挂 .is-out 虚化后退，视线收拢到这一张。
+     离开或换到别的卡时立刻重算，不给中间态留闪烁的机会。 */
+  function focus(it) {
+    if (!it.focusRoot) return;
+    it.focusRoot.classList.add('is-focusing');
+    for (var i = 0; i < items.length; i++) {
+      var o = items[i];
+      if (o.focusRoot !== it.focusRoot) continue;
+      if (o === it) o.el.classList.remove('is-out');
+      else o.el.classList.add('is-out');
+    }
+  }
+
+  function unfocus(it) {
+    if (!it.focusRoot) return;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].focusRoot === it.focusRoot) items[i].el.classList.remove('is-out');
+    }
+    it.focusRoot.classList.remove('is-focusing');
+  }
+
   items.forEach(function (it) {
     var card = it.el;
 
@@ -124,6 +148,7 @@
       syncBase();
       it.t.ty = LIFT;
       card.classList.add('is-tilting');
+      focus(it);
       kick();
     });
 
@@ -156,6 +181,7 @@
     function back() {
       it.t.rx = 0; it.t.ry = 0; it.t.tx = 0; it.t.ty = 0; it.t.s = 1;
       card.classList.remove('is-tilting');
+      unfocus(it);
       kick();
     }
 
