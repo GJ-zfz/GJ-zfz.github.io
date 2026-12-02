@@ -388,7 +388,7 @@ p{margin:0}
    tint 色带只包住自身内容，块与块之间靠色带边界 + 小间距分开 */
 .section{
   position:relative;
-  max-width:var(--maxw);margin:var(--sec-gap) auto 0;
+  max-width:var(--maxw);margin:0 auto;
   padding:48px 28px;
   scroll-margin-top:80px;
 }
@@ -417,9 +417,10 @@ p{margin:0}
 /* 全宽色带 + 星空视频：文字翻成浅色、卡片保持白卡，靠明暗对比分层。
    视频层用负 z-index 藏到内容后面，和 .section--tint 的色带是同一套做法 */
 .section--cinema{isolation:isolate;padding-top:74px;padding-bottom:78px}
+/* 色带全宽直角：板块之间不留缝，几段颜色直接对接成一条连续的底 */
 .section__bg{
   position:absolute;top:0;bottom:0;left:50%;margin-left:-50vw;width:100vw;
-  z-index:-1;overflow:hidden;pointer-events:none;border-radius:30px;
+  z-index:-1;overflow:hidden;pointer-events:none;
 }
 .section__bg-el{
   position:absolute;left:0;top:0;width:100%;height:100%;
@@ -549,7 +550,7 @@ p{margin:0}
     mask-image:linear-gradient(180deg,#000 0%,#000 58%,rgba(0,0,0,0) 100%);
   }
   .section--wash{padding-top:48px;padding-bottom:52px}
-  .section__bg{border-radius:20px}
+
   .section__bg-el{object-position:50% 50%;opacity:.9}
 }
 
@@ -821,7 +822,7 @@ p{margin:0}
 
 /* ---------------- 联系 ---------------- */
 .contact{
-  position:relative;margin-top:var(--sec-gap);
+  position:relative;margin-top:0;
   padding:110px 28px 90px;
   text-align:center;overflow:hidden;
   background:linear-gradient(180deg,#FBFAFE,#F1ECFF 70%,#FDF3F8);
