@@ -1,4 +1,4 @@
-/* 板块背景视频的加载策略（视频作品 / 新媒体运营）
+/* 板块背景视频的加载策略（视频作品 / 新媒体运营 / 新闻作品）
    - 首屏已经有一段背景视频，这里等板块快进视口才挂 src，别跟首屏抢带宽
    - 两个板块紧挨着，同一时刻只让「露出最多」的那一个播放，另个暂停，省解码
    - 页面切后台全部暂停；省流 / 2g / 减少动态效果只留静态封面
@@ -15,6 +15,11 @@
       wrap: "mediaBg", el: "mediaBgEl",
       src: "assets/video/media-bg.mp4?v=20261203e",
       poster: "assets/video/media-bg.jpg?v=20261203e",
+    },
+    {
+      wrap: "newsBg", el: "newsBgEl",
+      src: "assets/video/news-bg.mp4?v=20261203f",
+      poster: "assets/video/news-bg.jpg?v=20261203f",
     },
   ];
 
@@ -60,6 +65,8 @@
   // 只让视口里露出最多的那一块播放
   function sync() {
     const vh = window.innerHeight || 0;
+    // 只露一条边（比如上一块还剩 20px）就别播了，免得白耗解码
+    const least = Math.min(vh * 0.12, 140);
     let best = null;
     let bestH = 0;
 
@@ -67,7 +74,7 @@
       if (!band.near) return;
       const r = band.box.getBoundingClientRect();
       const h = Math.min(r.bottom, vh) - Math.max(r.top, 0);
-      if (h > bestH) { bestH = h; best = band; }
+      if (h >= least && h > bestH) { bestH = h; best = band; }
     });
 
     bands.forEach((band) => {

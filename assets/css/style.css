@@ -461,6 +461,27 @@ p{margin:0}
 .section--cinema .flow__dots button:hover{background:rgba(255,255,255,.5)}
 .section--cinema .flow__dots button.is-on{background:linear-gradient(90deg,#B9A6FF,#FF9AB4)}
 
+/* ---------------- 新闻作品：星云背景 ---------------- */
+/* 复用 .section--cinema 的色带与浅色文字，只把遮罩调薄：这一段视频本身够亮，
+   压太狠就成灰片了。文字靠局部的暗场托底和投影保证可读，不铺大白板 */
+.section--vivid .section__bg-el{filter:saturate(1.06) brightness(.94) contrast(1.02)}
+/* 标题那块正好压在星云最亮的核上，只在这块补一层暗场，不动整片画面 */
+.section--vivid .section__head{position:relative;isolation:isolate}
+.section--vivid .section__head::before{
+  content:"";position:absolute;inset:-26px -70px -22px -46px;z-index:-1;pointer-events:none;
+  background:radial-gradient(56% 118% at 22% 48%,rgba(6,5,24,.66) 0%,rgba(6,5,24,.38) 52%,rgba(6,5,24,0) 80%);
+  filter:blur(14px);
+}
+.section--vivid .section__sub{color:rgba(255,255,255,.9);text-shadow:0 1px 12px rgba(4,2,14,.75)}
+.section--vivid .section__bg-veil{
+  background:
+    linear-gradient(180deg,
+      rgba(6,6,26,.30) 0%,
+      rgba(6,6,26,.16) 22%,
+      rgba(6,6,26,.22) 58%,
+      rgba(6,6,26,.40) 100%),
+    radial-gradient(48% 40% at 8% 8%,rgba(6,5,24,.58),rgba(6,5,24,0) 78%);
+}
 /* ---------------- 新媒体运营：浅色水洗背景 ---------------- */
 /* 同一套色带结构，但视频压成淡彩、文字仍是深色：和上面的暗色板块形成一暗一亮的呼吸 */
 .section--wash{isolation:isolate;padding-top:74px;padding-bottom:78px}
