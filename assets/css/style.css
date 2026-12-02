@@ -422,6 +422,10 @@ p{margin:0}
   position:absolute;top:0;bottom:0;left:50%;margin-left:-50vw;width:100vw;
   z-index:-1;overflow:hidden;pointer-events:none;
 }
+/* 首屏到 01 之间留一道净空白：色带从这一块才算「起头」，上边缘给回圆角；
+   往下几块仍是直角，无缝相接 */
+#video{margin-top:var(--sec-gap)}
+#video .section__bg{border-radius:30px 30px 0 0}
 .section__bg-el{
   position:absolute;left:0;top:0;width:100%;height:100%;
   object-fit:cover;object-position:50% 46%;
@@ -544,6 +548,7 @@ p{margin:0}
   .section--bloom{padding-top:48px;padding-bottom:52px}
   /* 手机板块很高，video 铺满会被放大到只剩一片色块；限高到首屏附近，
      底部渐隐到纯色底，就能看见天空与花海 */
+  #video .section__bg{border-radius:20px 20px 0 0}
   .section--bloom .section__bg-el{
     height:620px;object-position:50% 42%;
     -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 58%,rgba(0,0,0,0) 100%);
