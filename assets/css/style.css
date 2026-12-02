@@ -81,16 +81,16 @@ p{margin:0}
   border-bottom:1px solid var(--line);
   box-shadow:0 8px 30px -22px rgba(20,16,38,.4);
 }
-.nav__brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;letter-spacing:.02em}
+.nav__brand{display:flex;align-items:center;gap:10px;letter-spacing:.02em}
 .nav__dot{
   width:12px;height:12px;border-radius:50%;
   background:var(--grad);
   box-shadow:0 0 0 4px rgba(107,76,240,.12);
 }
+/* 品牌区只留英文标识：字号提到和导航正文相当，字重拉满当标志用 */
 .nav__brand em{
-  font-style:normal;font-size:10px;letter-spacing:.18em;
-  color:var(--muted);font-weight:700;
-  border-left:1px solid var(--line2);padding-left:9px;margin-left:2px;
+  font-style:normal;font-size:15px;letter-spacing:.13em;
+  color:var(--ink);font-weight:800;
 }
 .nav__links{display:flex;gap:2px;margin-left:auto}
 .nav__links a{
