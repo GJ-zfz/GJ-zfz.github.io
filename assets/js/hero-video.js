@@ -1,16 +1,18 @@
 /* 首屏背景视频的加载策略
-   - 只在桌面（≥761px）且未开启「减少动态效果」时下载并播放，避免手机流量与无谓解码
-   - 页面切到后台时暂停，回来再播
-   - 播放成功才把 opacity 打开，失败就保持纯渐变背景（优雅降级） */
+   - 未开启「减少动态效果」、未开启省流模式时才下载并播放，其余情况保持纯渐变背景
+   - 页面切到后台、首屏滚出视口时暂停，回来再播
+   - 播放成功才把 opacity 打开，失败就保持静态渐变（优雅降级） */
 (() => {
   const wrap = document.getElementById("heroVideo");
   const video = document.getElementById("heroVideoEl");
   if (!wrap || !video) return;
 
-  const SRC = "assets/video/hero-bg.mp4";
-  const POSTER = "assets/video/hero-bg.jpg";
-  const wide = window.matchMedia("(min-width:761px)");
+  const V = "20261203a";
+  const SRC = "assets/video/hero-bg.mp4?v=" + V;
+  const POSTER = "assets/video/hero-bg.jpg?v=" + V;
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const thrifty = !!(conn && (conn.saveData || /2g/i.test(conn.effectiveType || "")));
 
   function stop() {
     wrap.classList.remove("is-on");
@@ -18,7 +20,7 @@
   }
 
   function sync() {
-    if (!wide.matches || calm.matches) {
+    if (calm.matches || thrifty) {
       stop();
       return;
     }
@@ -43,7 +45,6 @@
     else if (wrap.classList.contains("is-on") === false) sync();
   });
 
-  wide.addEventListener("change", sync);
   calm.addEventListener("change", sync);
 
   // 首屏滚出视口就暂停解码，别让背景视频在下面几屏偷偷耗电
@@ -54,7 +55,7 @@
         const visible = entries[0].isIntersecting;
         if (!visible) {
           video.pause();
-        } else if (wide.matches && !calm.matches && video.getAttribute("src")) {
+        } else if (!calm.matches && !thrifty && video.getAttribute("src")) {
           const p = video.play();
           if (p && typeof p.catch === "function") p.catch(() => {});
         }
