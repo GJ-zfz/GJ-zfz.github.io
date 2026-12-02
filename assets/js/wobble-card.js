@@ -5,14 +5,17 @@
    跟着指针走。全部由弹簧驱动，所以松手后会自己晃两下停住。
    ============================================================ */
 (function () {
-  var grid = document.querySelector('.grid--asset');
-  if (!grid) return;
-
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (reduce || !fine) return;
 
-  var cards = [].slice.call(grid.querySelectorAll('.card--work'));
+  // AIGC 角色展示（.grid--asset）与新闻作品（.grid--news）共用这套摇摆
+  var cards = [];
+  var grids = document.querySelectorAll('.grid--asset, .grid--news');
+  for (var g = 0; g < grids.length; g++) {
+    var list = grids[g].querySelectorAll('.card--work');
+    for (var n = 0; n < list.length; n++) cards.push(list[n]);
+  }
   if (!cards.length) return;
 
   var K = 170;      // 弹簧刚度：越大跟手越硬

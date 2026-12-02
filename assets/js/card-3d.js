@@ -1,5 +1,6 @@
 /* ============================================================
    3D 卡片（Aceternity UI 的 CardContainer / CardBody / CardItem 原生复刻）
+   用在「新媒体运营」的四张推文截图（.shot）和「广告作品」的三张封面卡（.card）上。
    1. CardContainer   → 每张卡自带 perspective()，指针在卡内移动时整卡
                         沿透视轴转向指针，像被手指轻轻拨动。
    2. CardItem        → 卡里的截图、标题、正文各自停在不同 translateZ，
@@ -7,26 +8,33 @@
    全程弹簧驱动，指针离开后自己晃两下回正。
    ============================================================ */
 (function () {
-  var grid = document.querySelector('.grid--media');
-  if (!grid) return;
-
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (reduce || !fine) return;
 
-  var cards = [].slice.call(grid.querySelectorAll('.shot'));
-  if (!cards.length) return;
+  // 新媒体运营的推文截图（.shot）与广告作品的封面卡（.card--work）共用
+  var targets = [];
+  [
+    { sel: '.grid--media .shot', cls: 'shot--3d' },
+    { sel: '.grid--ad .card--work', cls: 'card--3d' }
+  ].forEach(function (grp) {
+    [].slice.call(document.querySelectorAll(grp.sel)).forEach(function (el) {
+      targets.push({ el: el, cls: grp.cls });
+    });
+  });
+  if (!targets.length) return;
 
   var K = 170;       // 弹簧刚度
   var C = 17;        // 阻尼
   var AMP = 10;      // 最大旋转角 deg
   var SHIFT = 7;     // 跟手平移 px
-  var LIFT = -6;     // 悬停抬起（和原 .shot:hover 一致）
+  var LIFT = -6;     // 悬停抬起（和原 :hover 一致）
   var ZOOM = 1.035;  // 悬停微放大，让卡片"离屏幕更近"
   var PERSP = 1200;  // 透视距离
 
-  var items = cards.map(function (card) {
-    card.classList.add('shot--3d');
+  var items = targets.map(function (target) {
+    var card = target.el;
+    card.classList.add(target.cls);
 
     var glow = document.createElement('span');
     glow.className = 'tilt__glow';

@@ -397,6 +397,7 @@ p{margin:0}
 
 /* Wobble 卡片：指针移过时整卡轻微摇摆 + 图片视差 + 跟手高光 */
 .grid--asset{perspective:1100px}
+.grid--news{perspective:1100px}
 .card--wobble{
   position:relative;
   transform-style:preserve-3d;
@@ -942,6 +943,36 @@ body.no-scroll{overflow:hidden}
     rgba(255,255,255,.42),rgba(107,76,240,.07) 46%,rgba(107,76,240,0) 72%);
 }
 .shot--3d.is-tilting .tilt__glow{opacity:1}
+
+/* 3D 卡片（广告作品封面卡）：分层逻辑同上，但 .card 原本靠 overflow:hidden 裁图，
+   要让 translateZ 真的浮起来必须放开裁切，圆角改由 .card__thumb 自己带。 */
+.card--3d{
+  overflow:visible;
+  transform-style:preserve-3d;
+  will-change:transform;
+  transition:box-shadow .35s,border-color .35s;
+}
+.card--3d.is-tilting{z-index:2}
+.card--3d:hover{transform:none}
+.card--3d .card__thumb{
+  border-radius:calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0;
+  transform:translateZ(0);
+  transition:transform .5s cubic-bezier(.2,.8,.3,1),box-shadow .4s;
+}
+.card--3d.is-tilting .card__thumb{
+  /* 封面是满宽的，浮起来必须按透视比例缩回去，否则会顶出卡片边框：
+     1200/(1200-16) ≈ 1.0135，取倒数 0.9867 抵消 */
+  transform:translateZ(16px) scale(.9867);
+  box-shadow:0 20px 32px -22px rgba(46,30,100,.5);
+}
+.card--3d .card__tag,
+.card--3d .card__body h3,
+.card--3d .card__body p,
+.card--3d .card__meta{transition:transform .5s cubic-bezier(.2,.8,.3,1),text-shadow .4s}
+.card--3d.is-tilting .card__tag{transform:translateZ(10px)}
+.card--3d.is-tilting .card__body h3{transform:translateZ(18px);text-shadow:0 6px 16px rgba(46,30,100,.16)}
+.card--3d.is-tilting .card__body p{transform:translateZ(8px)}
+.card--3d.is-tilting .card__meta{transform:translateZ(14px)}
 @media (prefers-reduced-motion:reduce){
   .shot--3d .shot__img{transform:none;box-shadow:none}
   .shot--3d figcaption b,.shot--3d figcaption span{transform:none;text-shadow:none}
