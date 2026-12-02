@@ -413,6 +413,59 @@ p{margin:0}
 }
 .section__sub{margin-top:14px;color:var(--muted);font-size:15px}
 
+/* ---------------- 视频作品：板块背景视频 ---------------- */
+/* 全宽色带 + 星空视频：文字翻成浅色、卡片保持白卡，靠明暗对比分层。
+   视频层用负 z-index 藏到内容后面，和 .section--tint 的色带是同一套做法 */
+.section--cinema{isolation:isolate;padding-top:74px;padding-bottom:78px}
+.section__bg{
+  position:absolute;top:0;bottom:0;left:50%;margin-left:-50vw;width:100vw;
+  z-index:-1;overflow:hidden;pointer-events:none;border-radius:30px;
+}
+.section__bg-el{
+  position:absolute;left:0;top:0;width:100%;height:100%;
+  object-fit:cover;object-position:50% 46%;
+  opacity:1;transform:scale(1.04);
+  filter:saturate(1.06) brightness(.76) contrast(1.04);
+}
+/* 压暗保证可读性；左上角再压一层，托住标题 */
+.section__bg-veil{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,
+      rgba(7,5,20,.64) 0%,
+      rgba(7,5,20,.36) 24%,
+      rgba(7,5,20,.48) 54%,
+      rgba(7,5,20,.74) 100%),
+    radial-gradient(72% 48% at 16% 2%,rgba(9,6,26,.52),rgba(9,6,26,0) 74%);
+}
+/* 浅色文字 */
+.section--cinema .section__num{color:#CFC6FF}
+.section--cinema .section__head h2{color:#fff;text-shadow:0 2px 18px rgba(4,2,14,.55)}
+.section--cinema .section__sub{color:rgba(255,255,255,.8);text-shadow:0 1px 10px rgba(4,2,14,.6)}
+.section--cinema .subsection__head h3{color:#fff;text-shadow:0 2px 14px rgba(4,2,14,.6)}
+/* 这一行正好压在星云的暖色高光上，给标题区补一层局部暗场托底 */
+.section--cinema .subsection__head{position:relative}
+.section--cinema .subsection__head::before{
+  content:"";position:absolute;inset:-18px -40px -16px -26px;z-index:-1;pointer-events:none;
+  background:radial-gradient(62% 140% at 20% 52%,rgba(6,4,18,.8) 0%,rgba(6,4,18,.52) 54%,rgba(6,4,18,0) 84%);
+  filter:blur(10px);
+}
+.section--cinema .subsection__head p{color:rgba(255,255,255,.88);text-shadow:0 1px 10px rgba(4,2,14,.7)}
+/* 白卡压在星空上：加深外阴影，描边提亮一点 */
+.section--cinema .card{
+  box-shadow:0 26px 54px -30px rgba(0,0,0,.78);
+  border-color:rgba(255,255,255,.6);
+}
+/* 轮播圆点原来靠深色半透明，在暗底上要反过来 */
+.section--cinema .flow__dots button{background:rgba(255,255,255,.30)}
+.section--cinema .flow__dots button:hover{background:rgba(255,255,255,.5)}
+.section--cinema .flow__dots button.is-on{background:linear-gradient(90deg,#B9A6FF,#FF9AB4)}
+@media (max-width:760px){
+  .section--cinema{padding-top:48px;padding-bottom:52px}
+  .section__bg{border-radius:20px}
+  .section__bg-el{object-position:50% 50%;opacity:.9}
+}
+
 /* ---------------- 卡片 ---------------- */
 .grid{display:grid;gap:22px}
 .grid--asset{grid-template-columns:repeat(3,1fr)}
