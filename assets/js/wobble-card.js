@@ -38,6 +38,17 @@
     };
   });
 
+  // 卡片身上同时挂着 .reveal（transition: opacity .7s, transform .7s）和
+  // .card（transition: transform .32s），这两条都会拦住我们每帧写入的
+  // transform —— 每写一次就重开一次过渡，渲染值永远停在原点附近，于是
+  // 只有内部图片在动、卡片本身像钉住了。这里用内联 transition 把它摘掉。
+  function prepTransition(card) {
+    if (card.dataset.wobbleReady === '1') return;
+    card.dataset.wobbleReady = '1';
+    card.style.transition = 'opacity .5s ease, box-shadow .32s, border-color .32s';
+    card.style.transitionDelay = '0s';
+  }
+
   var raf = 0;
   var last = 0;
 
@@ -61,7 +72,7 @@
       }
 
       it.el.style.transform =
-        'translate3d(' + c.x.toFixed(2) + 'px,' + (c.y + LIFT).toFixed(2) + 'px,0) ' +
+        'translate3d(' + c.x.toFixed(2) + 'px,' + c.y.toFixed(2) + 'px,0) ' +
         'rotateX(' + c.rx.toFixed(2) + 'deg) rotateY(' + c.ry.toFixed(2) + 'deg) ' +
         'scale(' + c.s.toFixed(3) + ')';
 
@@ -95,19 +106,39 @@
 
   items.forEach(function (it) {
     var card = it.el;
+    // 卡片自己会平移/倾斜，getBoundingClientRect 每帧都在变，拿它算相对
+    // 坐标会形成负反馈把幅度吃掉。所以进卡时量一次基准框，滚动变了再量。
+    it.base = null;
+    it.baseScroll = 0;
+
+    function syncBase() {
+      var r = card.getBoundingClientRect();
+      if (!r.width || !r.height) return false;
+      it.base = { left: r.left, top: r.top, width: r.width, height: r.height };
+      it.baseScroll = window.scrollY;
+      return true;
+    }
+
+    card.addEventListener('pointerenter', function () {
+      prepTransition(card);
+      syncBase();
+    });
 
     card.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch') return;
-      var r = card.getBoundingClientRect();
-      if (!r.width || !r.height) return;
+      prepTransition(card);
+      if (!it.base || it.baseScroll !== window.scrollY) {
+        if (!syncBase()) return;
+      }
 
+      var r = it.base;
       var px = (e.clientX - r.left) / r.width - 0.5;
       var py = (e.clientY - r.top) / r.height - 0.5;
       px = Math.max(-0.5, Math.min(0.5, px));
       py = Math.max(-0.5, Math.min(0.5, py));
 
       it.t.x = px * AMP_X * 2;
-      it.t.y = py * AMP_X * 2;
+      it.t.y = py * AMP_X * 2 + LIFT;   // 悬停的 -6px 抬起也走弹簧，离开时回到 0
       it.t.rx = -py * AMP_R * 2;
       it.t.ry = -px * AMP_R * 2;   // 负号：卡片朝指针一侧倾过去
       it.t.s = 1.028;
