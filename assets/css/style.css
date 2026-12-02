@@ -394,6 +394,27 @@ p{margin:0}
 /* ---------------- 卡片 ---------------- */
 .grid{display:grid;gap:22px}
 .grid--asset{grid-template-columns:repeat(3,1fr)}
+
+/* Wobble 卡片：指针移过时整卡轻微摇摆 + 图片视差 + 跟手高光 */
+.grid--asset{perspective:1100px}
+.card--wobble{
+  position:relative;
+  transform-style:preserve-3d;
+  will-change:transform;
+  transition:box-shadow .32s,border-color .32s;
+}
+.card--wobble .card__thumb img{transition:none;will-change:transform}
+.card--wobble.is-wobbling{
+  box-shadow:var(--shadow-l);
+  border-color:rgba(107,76,240,.22);
+}
+.wobble__glow{
+  position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;
+  opacity:0;transition:opacity .32s ease;
+  background:radial-gradient(210px circle at var(--mx,50%) var(--my,50%),
+    rgba(107,76,240,.15),rgba(107,76,240,0) 64%);
+}
+.card--wobble.is-wobbling .wobble__glow{opacity:1}
 .grid--news{grid-template-columns:repeat(3,1fr)}
 .grid--ad{grid-template-columns:repeat(3,1fr)}
 
